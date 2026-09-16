@@ -59,24 +59,24 @@
         enable = true;
         brews = [
           "xcode-build-server"
-          "xcbeautify"
         ];
         casks = [
           "altserver"
           "sf-symbols"
           "secretive"
-          "unnaturalscrollwheels"
           "karabiner-elements"
           "middleclick"
           "signal"
           "font-0xproto-nerd-font"
           "raycast"
+          "linearmouse"
         ];
         onActivation.cleanup = "zap";
       };
 
       packages = with pkgs; [
         wireguard-tools
+        tuist
       ];
 
       hj.xdg.config.files."karabiner/karabiner.json".source = "${
