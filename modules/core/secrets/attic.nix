@@ -28,7 +28,10 @@
         wantedBy = [ "multi-user.target" ];
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
-        environment.ATTIC_SERVER = url;
+        environment = {
+          ATTIC_SERVER = url;
+          RUST_BACKTRACE = "1";
+        };
         serviceConfig = {
           LoadCredential = [ "token:${config.sops.secrets.attic_access_token.path}" ];
 

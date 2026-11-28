@@ -26,7 +26,18 @@
         jq
         file
 
-        inputs.nd.packages.${pkgs.stdenv.hostPlatform.system}.default
+        (pkgs.callPackage "${inputs.nd}/package.nix" {
+          rustPlatform = pkgs.makeRustPlatform {
+            cargo = mv.latest.cargo;
+
+            rustc = mv.latest.rustc // {
+              inherit (pkgs.rustc)
+                targetPlatforms
+                badTargetPlatforms
+                ;
+            };
+          };
+        })
         my.nlink
         my.dump-dotfiles
         my.cuckcoding
