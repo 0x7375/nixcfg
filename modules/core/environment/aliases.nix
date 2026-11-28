@@ -15,7 +15,6 @@
     let
       inherit (lib) getExe getExe';
       git = "${getExe' pkgs.git "git"}";
-      cargo = "${getExe pkgs.cargo}";
     in
     {
       aliases = {
@@ -67,7 +66,7 @@
         sys = "systemctl";
         jrl = "journalctl";
 
-        doc = "${cargo} doc --no-deps";
+        doc = "cargo doc --no-deps";
         log = "${git} log --ext-diff";
         show = "${git} show --ext-diff";
       }
@@ -98,7 +97,7 @@
         "run"
         "check"
         "clippy"
-      ] (name: "${cargo} ${name}"));
+      ] (name: "cargo ${name}"));
 
       environment.interactiveShellInit =
         let

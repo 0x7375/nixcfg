@@ -183,14 +183,6 @@
     "narHash": "sha256-3Bt4df3TM7shQGxQbSDBjYk74oemNvRl4KT3DmLZGF4=",
     "lastModified": 1795184512
   },
-  "npr": {
-    "type": "github",
-    "owner": "manic-systems",
-    "repo": "npr",
-    "rev": "a80abbaf521216b454909550a786d0f37273599e",
-    "narHash": "sha256-RbSSFW8hMn6pBo6rnWeFwtLtNPAldlQaceNh0mMQErQ=",
-    "lastModified": 1779954238
-  },
   "preservation": {
     "type": "github",
     "owner": "nix-community",

@@ -87,9 +87,6 @@ url = "gh:youwen5/zen-browser-flake"
 [inputs.nix-index-database]
 url = "gh:nix-community/nix-index-database"
 
-[inputs.npr]
-url = "gh:manic-systems/npr"
-
 [inputs.nd]
 url = "cb:0x7E/nd"
 

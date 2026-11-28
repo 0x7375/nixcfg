@@ -26,9 +26,7 @@
         jq
         file
 
-        nix-output-monitor
         inputs.nd.packages.${pkgs.stdenv.hostPlatform.system}.default
-        inputs.npr.packages.${pkgs.stdenv.hostPlatform.system}.default
         my.nlink
         my.dump-dotfiles
         my.cuckcoding
@@ -41,7 +39,7 @@
               "$@"
           '';
         })
-        dix
+        mv.latest.dix
       ];
 
       hj.xdg.config.files."codex/config.toml" = {

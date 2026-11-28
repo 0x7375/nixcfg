@@ -37,7 +37,7 @@
         setNixPath = false;
       };
 
-      packages = [ (mv.version "tack" "1.0.1") ];
+      packages = [ mv.latest.tack ];
 
       nix =
         let
@@ -90,7 +90,7 @@
     };
 
   flake.modules.nixos.core =
-    { config, ... }:
+    { mv, config, ... }:
     {
       nixpkgs.overlays = [
         (final: prev: {
@@ -119,6 +119,7 @@
 
       programs.nh = {
         enable = true;
+        package = mv.latest.nh;
         flake = config.me.flakeDir;
         clean = {
           enable = false;
@@ -136,6 +137,6 @@
     }:
     {
       sops.secrets.github_token.owner = config.me.user;
-      packages = [ (mv.version "tack" "1.0.1") ];
+      packages = [ mv.latest.tack ];
     };
 }

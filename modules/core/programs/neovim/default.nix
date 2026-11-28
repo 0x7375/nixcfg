@@ -154,20 +154,9 @@ let
             statix
             deadnix
             oxlint
+
+            mv.latest.rust-analyzer
           ]
-          ++ (
-            let
-              at = mv.at "2026-06-01";
-            in
-            [
-              at.rust-analyzer
-              at.cargo
-              at.rustc
-              at.clippy
-              at.clang
-              at.mold
-            ]
-          )
         )
         ++ pkgs.lib.optionals unfree [ pkgs.intelephense ];
     };
