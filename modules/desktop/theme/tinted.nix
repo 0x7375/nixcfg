@@ -10,6 +10,7 @@
     {
       lib,
       config,
+      pkgs,
       ...
     }:
     let
@@ -27,6 +28,8 @@
             };
           })
         ];
+
+        packages = [ pkgs.my.swap-theme ];
 
         vars.TINTED_DIR = "${home}/${config.tinted.stateDir}";
 

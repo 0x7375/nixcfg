@@ -7,6 +7,8 @@
 let
   inherit (pkgs.stdenv) isDarwin;
   inherit (pkgs) lib;
+
+  isDesktop = !isDarwin && (config.me ? desktop);
 in
 pkgs.writeShellApplication {
   name = "swap-theme";
@@ -22,16 +24,12 @@ pkgs.writeShellApplication {
       procps
       fd
     ]
-    ++ lib.optionals (!isDarwin) (
-      with pkgs;
-      [
-        dconf
-        dunst
-        swaybg
-        mango
-        noctalia
-      ]
-    );
+    ++ lib.optionals isDesktop [
+      dconf
+      mango
+      noctalia
+    ];
+
   text =
     # bash
     ''
@@ -50,11 +48,12 @@ pkgs.writeShellApplication {
       case ''${1:-} in
         sync)
           theme="$current_theme"
-          if command -v noctalia >/dev/null; then
+          ${lib.optionalString isDesktop ''
             theme=$(noctalia msg theme-mode-get || echo "$current_theme")
-          else
+          ''}
+          ${lib.optionalString isDarwin ''
             defaults read -g AppleInterfaceStyle &>/dev/null && theme=dark
-          fi
+          ''}
           ;;
         light|dark)
           theme=$1
@@ -81,7 +80,7 @@ pkgs.writeShellApplication {
       )
 
       ${
-        if !isDarwin then
+        if isDesktop then
           let
             inherit (config.me.desktop) theme iconTheme;
           in
@@ -96,7 +95,7 @@ pkgs.writeShellApplication {
             wallpaper=$(shuf -e -n1 --random-source=<(date +%Y%m%d | md5sum) ~/pictures/wallpapers/"$theme"/*)
             noctalia msg wallpaper-set "$wallpaper"
 
-            mmsg dispatch reload_config 
+            mmsg dispatch reload_config
 
             if [[ "$theme" == "dark" ]]; then
               pkill -USR1 foot
@@ -104,12 +103,14 @@ pkgs.writeShellApplication {
               pkill -USR2 foot
             fi
           ''
-        else
+        else if isDarwin then
           # bash
           ''
             [[ ''${1:-} != "sync" ]] &&  osascript -e "tell app \"System Events\" to tell appearance preferences to set dark mode to ''${theme_bool}"
           ''
+        else
+          ""
       }
-      pkill -USR1 nvim
+      pkill -USR1 nvim || true
     '';
 }
