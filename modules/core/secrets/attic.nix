@@ -1,9 +1,12 @@
+{ self, ... }:
+
 {
   flake.modules.nixos.secrets =
     {
       config,
       lib,
       pkgs,
+      mv,
       ...
     }:
     let
@@ -21,6 +24,20 @@
         '';
       };
 
+      # stable attic failed to watch store properly
+      nixpkgs.overlays = [
+        (
+          final: prev:
+          let
+            at = mv.at "0-unstable-2026-07-06";
+          in
+          {
+            attic-client = self.lib.withMainProgram "attic" at.attic-client;
+            attic-server = self.lib.withMainProgram "atticd" at.attic-server;
+          }
+        )
+      ];
+
       packages = [ pkgs.attic-client ];
 
       systemd.services.attic-watch-store = {
@@ -28,10 +45,8 @@
         wantedBy = [ "multi-user.target" ];
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
-        environment = {
-          ATTIC_SERVER = url;
-          RUST_BACKTRACE = "1";
-        };
+        environment.ATTIC_SERVER = url;
+        startLimitIntervalSec = 0;
         serviceConfig = {
           LoadCredential = [ "token:${config.sops.secrets.attic_access_token.path}" ];
 
@@ -41,8 +56,7 @@
           '';
           ExecStart = "${lib.getExe pkgs.attic-client} watch-store default";
           Restart = "always";
-          RestartSec = 3;
-          StartLimitIntervalSec = "infinity";
+          RestartSec = 15;
           KillMode = "control-group";
           KillSignal = "SIGTERM";
         };
