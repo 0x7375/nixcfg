@@ -127,6 +127,12 @@
         script = ''
           set -euo pipefail
 
+          if [[ -e /var/lib/auto-upgrade/paused ]]; then
+              echo "Automatic upgrade skipped: manually paused"
+              ${config.me.ntfy.notify} "Automatic upgrade skipped: manually paused" || true
+              exit 0
+          fi
+
           DIR="$STATE_DIRECTORY/flake"
           LOG="$LOGS_DIRECTORY/$(date +%Y-%m-%d_%H-%M-%S).log"
 

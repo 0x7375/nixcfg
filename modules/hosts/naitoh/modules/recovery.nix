@@ -31,8 +31,6 @@
           ];
         };
 
-        path = with pkgs; [ curl ];
-
         script =
           # bash
           ''
@@ -40,13 +38,7 @@
 
             if [ ! -f "$MARKER" ]; then
               for i in {1..10}; do
-                if curl --fail --connect-timeout 5 \
-                  --header @- \
-                  -d "Server crashed, rebooted" \
-                  http://127.0.0.1:${toString config.me.services.ntfy.port}/status \
-                  <<< "Authorization: Bearer $(< "$CREDENTIALS_DIRECTORY/ntfy_token")"; then
-                  break
-                fi
+                ${config.me.ntfyNotify} "Server crashed, rebooted" && break
                 echo "Notification failed. Retrying in 5s..."
                 sleep 5
               done

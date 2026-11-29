@@ -11,14 +11,10 @@
 
         path = with pkgs; [
           coreutils
-          curl
           gawk
         ];
 
         script =
-          let
-            ntfyUrl = "http://127.0.0.1:${toString config.me.services.ntfy.port}";
-          in
           # bash
           ''
             lock_dir="/tmp/storage-monitor-locks"
@@ -38,15 +34,9 @@
 
               if [[ -n $hit ]]; then
                 local lockfile="$lock_dir/''${name}_''${hit}"
-                if [[ ! -f $lockfile ]]; then
-                  if curl --fail \
-                    --header @- \
-                    -d "''${name} filesystem at ''${usage}% (''${threshold_labels[$hit]})" \
-                    "${ntfyUrl}/status" \
-                    <<< "Authorization: Bearer $(< "$CREDENTIALS_DIRECTORY/ntfy_token")"; then
-                    touch "$lockfile"
-                  fi
-                fi
+                [[ ! -f $lockfile ]] && \
+                  ${config.me.ntfyNotify} "''${name} filesystem at ''${usage}% (''${threshold_labels[$hit]})" && \
+                  touch "$lockfile"
               else
                 for t in "''${thresholds[@]}"; do rm -f "$lock_dir/''${name}_''${t}"; done
               fi
