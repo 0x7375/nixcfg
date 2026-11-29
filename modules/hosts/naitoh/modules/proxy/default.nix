@@ -46,25 +46,40 @@
       };
 
       errorConfig = lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (name: page: "error_page ${page.codes} /__errors/${name}.html;") errorPages
+        lib.mapAttrsToList (
+          name: page: "error_page ${page.codes} /__errors/${name}.$error_format;"
+        ) errorPages
       );
 
-      errorLocations = lib.mapAttrs' (
-        name: page:
-        lib.nameValuePair "= /__errors/${name}.html" {
-          alias = "${pkgs.writeText "${name}.html" (
-            lib.replaceStrings
-              [ "@code@" "@title@" "@message@" "@action@" "@href@" ]
-              [ name page.title page.message page.action page.href ]
-              (builtins.readFile ./error.html)
-          )}";
+      errorLocations =
+        lib.mapAttrs' (
+          name: page:
+          lib.nameValuePair "= /__errors/${name}.html" {
+            alias = "${pkgs.writeText "${name}.html" (
+              lib.replaceStrings
+                [ "@code@" "@title@" "@message@" "@action@" "@href@" ]
+                [ name page.title page.message page.action page.href ]
+                (builtins.readFile ./error.html)
+            )}";
 
-          extraConfig = ''
-            internal;
-            add_header Cache-Control "no-store" always;
-          '';
-        }
-      ) errorPages;
+            extraConfig = ''
+              internal;
+              add_header Cache-Control "no-store" always;
+            '';
+          }
+        ) errorPages
+        // lib.mapAttrs' (
+          name: page:
+          lib.nameValuePair "= /__errors/${name}.txt" {
+            alias = "${pkgs.writeText "${name}.txt" (page.title + "\n")}";
+
+            extraConfig = ''
+              internal;
+              default_type text/plain;
+              add_header Cache-Control "no-store" always;
+            '';
+          }
+        ) errorPages;
 
       ssoLocations =
         let
@@ -226,6 +241,14 @@
       services.nginx = {
         enable = true;
         recommendedProxySettings = true;
+
+        # Serve HTML error pages to browsers and plaintext to other clients.
+        appendHttpConfig = ''
+          map $http_accept $error_format {
+            default      txt;
+            ~*text/html  html;
+          }
+        '';
 
         virtualHosts = {
           _ = {
