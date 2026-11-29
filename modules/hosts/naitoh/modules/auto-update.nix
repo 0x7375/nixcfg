@@ -112,7 +112,7 @@
         };
       };
 
-      systemd.services.nd-upgrade = {
+      systemd.services.auto-upgrade = {
         restartIfChanged = false;
 
         path = with pkgs; [
@@ -154,7 +154,7 @@
 
         serviceConfig = {
           Type = "oneshot";
-          StateDirectory = "nd-upgrade";
+          StateDirectory = "auto-upgrade";
           LogsDirectory = "nd";
           LogsDirectoryMode = "0700";
         };
@@ -168,7 +168,7 @@
         };
       };
 
-      systemd.timers.nd-upgrade = {
+      systemd.timers.auto-upgrade = {
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnCalendar = "03:00";
