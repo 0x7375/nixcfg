@@ -99,9 +99,9 @@
     "type": "github",
     "owner": "fzakaria",
     "repo": "nixpkgs-multiverse",
-    "rev": "d6edb3162a353b28d62b4b5c5a84e0ddc62cb159",
-    "narHash": "sha256-p758uI68svMMmw5r10OFZMZD3CfMgKw08eu9Yaa3WoA=",
-    "lastModified": 1795828272
+    "rev": "9fc567f9c266f3bec4f567616acd945ce860daab",
+    "narHash": "sha256-w6olscQPBLW5nL0sSXRNcMiJIbDQlFOnduqfweLy58Y=",
+    "lastModified": 1795908769
   },
   "nd": {
     "type": "git",
