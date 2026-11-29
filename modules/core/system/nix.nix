@@ -152,16 +152,16 @@
           extraArgs = "--keep 5";
         };
       };
+
+      vars.NH_GITHUB_TOKEN_FILE = config.sops.secrets.github_token.path;
     };
 
   flake.modules.generic.secrets =
     {
-      mv,
       config,
       ...
     }:
     {
       sops.secrets.github_token.owner = config.me.user;
-      packages = [ mv.latest.tack ];
     };
 }

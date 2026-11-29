@@ -28,6 +28,8 @@
         script = ''
           set -euo pipefail
 
+          export GITHUB_TOKEN=$(cat "${config.sops.secrets.github_token.path}")
+
           DIR="$HOME/repos/flake"
           LOCKFILE=".tack/pins.lock.json"
 
@@ -60,6 +62,8 @@
           }
 
           old_drvs=$(system_drvs)
+
+          tack init --resolver
 
           if ! tack update ${lib.concatStringsSep " " inputs}; then
             echo "Tack update failed, discarding lock update" >&2
