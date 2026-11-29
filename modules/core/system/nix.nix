@@ -152,8 +152,6 @@
           extraArgs = "--keep 5";
         };
       };
-
-      vars.NH_GITHUB_TOKEN_FILE = config.sops.secrets.github_token.path;
     };
 
   flake.modules.generic.secrets =
@@ -163,5 +161,6 @@
     }:
     {
       sops.secrets.github_token.owner = config.me.user;
+      vars.NH_GITHUB_TOKEN_FILE = config.sops.secrets.github_token.path;
     };
 }
