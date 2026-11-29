@@ -3,8 +3,6 @@
     { mv, config, ... }:
     let
       inherit (config.me.services.attic) port url;
-      # stable attic failed to watch store properly
-      attic = mv.versions.attic-server."0-unstable-2026-07-06";
     in
     {
       me.hostSecrets.attic_server_token = { };
@@ -25,7 +23,8 @@
 
       services.atticd = {
         enable = true;
-        package = attic;
+        # don't downgrade
+        package = mv.versions.attic-server."0-unstable-2026-07-06";
         environmentFile = config.sops.templates."attic.env".path;
         settings = {
           listen = "127.0.0.1:${toString port}";
