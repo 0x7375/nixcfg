@@ -1,10 +1,9 @@
-{ self, inputs, ... }:
+{ inputs, ... }:
 
 {
   flake.modules.generic.core =
     {
       lib,
-      pkgs,
       ...
     }:
     {

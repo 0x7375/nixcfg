@@ -1,11 +1,8 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
       config,
       pkgs,
-      lib,
       ...
     }:
     {
