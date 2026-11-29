@@ -187,7 +187,7 @@
               <meta charset="utf-8">
               <title>~/homelab</title>
               <style type="text/css">
-              ${builtins.readFile ./styles.css}
+              ${builtins.readFile ./style.css}
               </style>
               <link rel="icon" href="./img/tux.png">
             </head>
