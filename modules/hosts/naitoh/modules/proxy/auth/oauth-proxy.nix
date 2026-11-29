@@ -48,5 +48,19 @@
           oidc-email-claim = "preferred_username";
         };
       };
+
+      systemd.services.oauth2-proxy = {
+        after = [
+          "pocket-id.service"
+          "nginx.service"
+        ];
+
+        wants = [
+          "pocket-id.service"
+          "nginx.service"
+        ];
+
+        serviceConfig.RestartSec = "10s";
+      };
     };
 }
