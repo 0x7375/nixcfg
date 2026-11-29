@@ -107,9 +107,9 @@
     "type": "git",
     "url": "https://codeberg.org/0x7E/nd",
     "ref": "HEAD",
-    "rev": "a1d202517f293e3b8ebd1119c76c612e4e852072",
-    "narHash": "sha256-Q9E4MInolJXk2srH5k1jC/+ZErJH47aOQziXp0be51E=",
-    "lastModified": 1795896776
+    "rev": "5dbf0b2b95dbfa05a8757eb0b7d9281f6bd99705",
+    "narHash": "sha256-m3y0qdQHO5Wu1FzvMpbNWyyNiPcU6cKg3ntMraYsEDE=",
+    "lastModified": 1795918399
   },
   "neovim": {
     "type": "github",
