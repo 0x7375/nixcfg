@@ -89,7 +89,6 @@
             use-xdg-base-directories = true;
             substituters = [ "https://nix-community.cachix.org" ];
             trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
-            auto-optimise-store = true;
             keep-going = true;
             log-lines = 20;
             nix-path = nixPath;
@@ -134,6 +133,11 @@
         })
       ];
 
+      nix.optimise = {
+        automatic = true;
+        dates = [ "weekly" ];
+      };
+
       persistUser.directories = [
         ".config/nixcfg"
         ".cache/nix"
@@ -147,9 +151,9 @@
         package = mv.latest.nh;
         flake = config.me.flakeDir;
         clean = {
-          enable = false;
-          dates = "daily";
-          extraArgs = "--keep 5";
+          enable = true;
+          dates = "weekly";
+          extraArgs = "--keep 5 --no-gcroots";
         };
       };
     };
