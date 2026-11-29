@@ -9,6 +9,8 @@
     }:
     let
       inherit (config.me.services.attic) url;
+      # stable attic failed to watch store properly
+      attic = mv.versions.attic-client."0-unstable-2026-07-06";
     in
     {
       sops.secrets.attic_access_token.owner = config.me.user;
@@ -22,21 +24,7 @@
         '';
       };
 
-      # stable attic failed to watch store properly
-      nixpkgs.overlays = [
-        (
-          final: prev:
-          let
-            version = "0-unstable-2026-07-06";
-          in
-          {
-            attic-client = (mv.withPkgs prev).versions.attic-client.${version};
-            attic-server = (mv.withPkgs prev).versions.attic-server.${version};
-          }
-        )
-      ];
-
-      packages = [ pkgs.attic-client ];
+      packages = [ attic ];
 
       systemd.services.attic-watch-store = {
         description = "Attic watch store";
@@ -52,7 +40,7 @@
             TOKEN=$(cat $CREDENTIALS_DIRECTORY/token)
             ${lib.getExe pkgs.attic-client} login local ${url} $TOKEN
           '';
-          ExecStart = "${lib.getExe pkgs.attic-client} watch-store default";
+          ExecStart = "${lib.getExe attic} watch-store default";
           Restart = "always";
           RestartSec = 15;
           KillMode = "control-group";
