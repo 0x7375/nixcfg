@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
@@ -60,8 +58,8 @@
       };
 
       nixpkgs.overlays = [
-        (final: prev: {
-          beszel = self.lib.withMainProgram "beszel" mv.latest.beszel;
+        (_: prev: {
+          inherit ((mv.withPkgs prev).latest) beszel;
         })
       ];
 

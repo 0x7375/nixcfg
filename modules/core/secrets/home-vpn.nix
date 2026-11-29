@@ -26,7 +26,7 @@
 
       services.tailscale = {
         enable = true;
-        package = self.lib.withMainProgram "tailscale" mv.latest.tailscale;
+        package = mv.latest.tailscale;
         extraSetFlags = [
           "--operator=${user}"
         ];

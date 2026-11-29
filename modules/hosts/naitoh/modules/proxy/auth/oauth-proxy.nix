@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     { mv, config, ... }:
@@ -11,7 +9,7 @@
 
       services.oauth2-proxy = {
         enable = true;
-        package = self.lib.withMainProgram "oauth2-proxy" mv.latest.oauth2-proxy;
+        package = mv.latest.oauth2-proxy;
         provider = "oidc";
 
         oidcIssuerUrl = config.me.services.pocket-id.url;

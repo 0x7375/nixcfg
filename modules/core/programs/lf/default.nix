@@ -16,7 +16,7 @@
     {
       nixpkgs.overlays = [
         (final: prev: {
-          lf = self.lib.withMainProgram "lf" (mv.version "lf" "42");
+          lf = (mv.withPkgs prev).versions.lf."42";
 
           ouch = (prev.crossPkgs or prev).ouch.override {
             enableUnfree = true;

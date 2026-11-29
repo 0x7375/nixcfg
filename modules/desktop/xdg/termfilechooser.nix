@@ -10,7 +10,7 @@
     {
       nixpkgs.overlays = [
         (final: prev: {
-          xdg-desktop-portal-termfilechooser = mv.version "xdg-desktop-portal-termfilechooser" "1.4.3";
+          xdg-desktop-portal-termfilechooser = mv.versions.xdg-desktop-portal-termfilechooser."1.4.3";
 
           file-handler = pkgs.stdenv.mkDerivation {
             name = "file-handler";

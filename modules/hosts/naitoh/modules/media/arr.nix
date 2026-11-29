@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
@@ -87,7 +85,7 @@
       nixflix =
         lib.mapAttrs (name: app: {
           enable = true;
-          package = self.lib.withMainProgram app.mainProgram mv.latest.${name};
+          package = mv.latest.${name};
 
           config = {
             mediaManagement.${app.unmonitorOption} = true;

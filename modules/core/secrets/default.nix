@@ -28,7 +28,7 @@
 
         nixpkgs.overlays = [
           (final: prev: {
-            mv-age-plugin-tpm = mv.version "age-plugin-tpm" "1.0.1";
+            mv-age-plugin-tpm = (mv.withPkgs prev).versions.age-plugin-tpm."1.0.1";
           })
         ];
 

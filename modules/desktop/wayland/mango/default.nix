@@ -72,7 +72,7 @@
               patches = [ ./fix_monocle_cross_monitor_focus.patch ];
             });
 
-            xdg-desktop-portal-wlr = mv.version "xdg-desktop-portal-wlr" "0.8.5";
+            xdg-desktop-portal-wlr = mv.versions.xdg-desktop-portal-wlr."0.8.5";
           })
         ];
 

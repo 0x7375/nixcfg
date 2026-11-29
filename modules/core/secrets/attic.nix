@@ -29,11 +29,11 @@
         (
           final: prev:
           let
-            at = mv.at "0-unstable-2026-07-06";
+            version = "0-unstable-2026-07-06";
           in
           {
-            attic-client = self.lib.withMainProgram "attic" at.attic-client;
-            attic-server = self.lib.withMainProgram "atticd" at.attic-server;
+            attic-client = (mv.withPkgs prev).versions.attic-client.${version};
+            attic-server = (mv.withPkgs prev).versions.attic-server.${version};
           }
         )
       ];

@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
@@ -33,7 +31,7 @@
       nixflix.torrentClients.qbittorrent = {
         enable = true;
         password._secret = config.sops.secrets."qbittorrent/pw".path;
-        package = self.lib.withMainProgram "qbittorrent-nox" mv.latest.qbittorrent-nox;
+        package = mv.latest.qbittorrent-nox;
         profileDir = "/data/main/.state/qBittorrent";
         serverConfig = {
           LegalNotice.Accepted = true;
@@ -115,7 +113,7 @@
       services.qui = {
         enable = true;
         user = config.services.qbittorrent.user;
-        package = self.lib.withMainProgram "qui" mv.latest.qui;
+        package = mv.latest.qui;
         group = config.services.qbittorrent.group;
         secretFile = config.sops.secrets.qui_session.path;
         settings.host = "127.0.0.1";

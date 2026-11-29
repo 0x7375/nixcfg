@@ -25,7 +25,7 @@
       };
 
       config = {
-        services.recyclarr.package = self.lib.withMainProgram "recyclarr" mv.latest.recyclarr;
+        services.recyclarr.package = mv.latest.recyclarr;
 
         nixflix = {
           enable = true;

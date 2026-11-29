@@ -24,9 +24,9 @@
     { mv, config, ... }:
     {
       nixpkgs.overlays = [
-        (final: _: {
+        (final: prev: {
           # earlier versions have a recursive memory leak
-          kitty = self.lib.withMainProgram "kitty" (mv.version "kitty" "0.49.2");
+          kitty = (mv.withPkgs prev).versions.kitty."0.49.2";
         })
       ];
 

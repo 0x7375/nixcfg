@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
@@ -28,7 +26,7 @@
 
       services.autobrr = {
         enable = true;
-        package = self.lib.withMainProgram "autobrr" mv.latest.autobrr;
+        package = mv.latest.autobrr;
         secretFile = config.sops.secrets.autobrr_session.path;
         settings = {
           host = "127.0.0.1";

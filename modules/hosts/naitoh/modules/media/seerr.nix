@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.nixos.naitoh =
     {
@@ -82,7 +80,7 @@
       nixflix = {
         seerr = {
           enable = true;
-          package = self.lib.withMainProgram "seerr" seerr;
+          package = seerr;
           apiKey._secret = config.sops.secrets."seerr/api_key".path;
 
           jellyfin = {

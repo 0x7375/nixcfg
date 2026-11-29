@@ -30,7 +30,7 @@
 
         services.pocket-id = {
           enable = true;
-          package = self.lib.withMainProgram "pocket-id" mv.latest.pocket-id;
+          package = mv.latest.pocket-id;
           credentials.ENCRYPTION_KEY = config.sops.secrets."pocket-id/encryption_key".path;
           settings = {
             APP_URL = config.me.services.pocket-id.url;

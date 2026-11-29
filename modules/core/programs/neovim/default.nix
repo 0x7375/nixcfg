@@ -11,7 +11,7 @@ let
     inputs.mnw.lib.wrap pkgs {
       neovim =
         let
-          nvim = mv.version "neovim-unwrapped" "0.12.6";
+          nvim = mv.versions.neovim-unwrapped."0.12.6";
         in
         nvim
         // {

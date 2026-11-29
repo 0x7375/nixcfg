@@ -12,7 +12,7 @@
     in
     {
       services.aerospace = {
-        package = mv.version "aerospace" "0.21.3-Beta";
+        package = mv.versions.aerospace."0.21.3-Beta";
         enable = true;
         settings =
           let

@@ -1,15 +1,6 @@
 { self, ... }:
 
 {
-  flake.lib.withMainProgram =
-    name: pkg:
-    pkg
-    // {
-      meta = (pkg.meta or { }) // {
-        mainProgram = name;
-      };
-    };
-
   flake.modules.generic.core =
     {
       config,
@@ -19,12 +10,46 @@
       ...
     }:
     let
-      mv = inputs.multiverse.multiverse.${pkgs.stdenv.hostPlatform.system}.fast;
+      fast = inputs.multiverse.multiverse.${pkgs.stdenv.hostPlatform.system}.fast;
+
+      mkMv =
+        fromFinal: source:
+        let
+          withMeta =
+            attr: pkg:
+            let
+              original = lib.attrByPath (lib.splitString "." attr) { } source;
+            in
+            pkg
+            // {
+              __mvFinalMetaAttr = if fromFinal then attr else null;
+
+              meta = (pkg.meta or { }) // {
+                mainProgram =
+                  if fromFinal && (original.__mvFinalMetaAttr or null) == attr then
+                    throw "Multiverse: recursive metadata lookup for '${attr}'. Use (mv.withPkgs prev) inside overlays."
+                  else
+                    original.meta.mainProgram or (lib.getName pkg);
+              };
+            };
+
+          wrap = builtins.mapAttrs withMeta;
+        in
+        fast
+        // {
+          latest = wrap fast.latest;
+          at = rev: wrap (fast.at rev);
+          versions = builtins.mapAttrs (attr: builtins.mapAttrs (_: withMeta attr)) fast.versions;
+
+          withPkgs = mkMv false;
+        };
+
+      mv = mkMv true pkgs;
     in
     {
       nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) config.unfree-packages;
 
-      _module.args.mv = inputs.multiverse.multiverse.${pkgs.stdenv.hostPlatform.system}.fast;
+      _module.args.mv = mv;
 
       nixpkgs.overlays = [
         (final: prev: {

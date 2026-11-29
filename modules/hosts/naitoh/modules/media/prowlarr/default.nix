@@ -47,13 +47,13 @@
           '') trackers}
         '';
 
-      services.flaresolverr.package = self.lib.withMainProgram "flaresolverr" mv.latest.flaresolverr;
+      services.flaresolverr.package = mv.latest.flaresolverr;
 
       nixflix = {
         flaresolverr.enable = true;
         prowlarr = {
           enable = true;
-          package = self.lib.withMainProgram "Prowlarr" mv.latest.prowlarr;
+          package = mv.latest.prowlarr;
           config = {
             apiKey._secret = config.sops.secrets."prowlarr/api_key".path;
             hostConfig = {
