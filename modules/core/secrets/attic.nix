@@ -99,7 +99,7 @@
       nix.settings = {
         post-build-hook = "${enqueue}";
         substituters = [ "${url}/default" ];
-        trusted-public-keys = [ "default:VbeXg6jEaGj+UQTVyrZIMsyUCZy8Qooy4DiRyrqsikM=" ];
+        trusted-public-keys = [ "default:GKUOd1hX08e34VYAfhecGYKfYfzChemDnzO9E3Mv6qE=" ];
         netrc-file = config.sops.templates.attic_netrc.path;
       };
     };
