@@ -4,6 +4,7 @@
       lib,
       config,
       pkgs,
+      mv,
       ...
     }:
 
@@ -23,7 +24,7 @@
           nix
           git
           openssh
-          tack
+          mv.latest.tack
         ];
         script = ''
           set -euo pipefail

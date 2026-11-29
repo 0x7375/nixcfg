@@ -69,12 +69,6 @@
       me.services = lib.mapAttrs (name: app: {
         inherit (app) subdomain;
         inherit (config.nixflix.${name}.config.hostConfig) port;
-        webSockets = true;
-
-        extraConfig = ''
-          proxy_buffer_size 16k;
-          proxy_buffers 8 16k;
-        '';
       }) apps;
 
       me.hostSecrets = lib.genAttrs (lib.concatMap (name: [

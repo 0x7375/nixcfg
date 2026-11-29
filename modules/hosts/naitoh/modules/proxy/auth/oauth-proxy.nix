@@ -52,12 +52,12 @@
       systemd.services.oauth2-proxy = {
         after = [
           "pocket-id.service"
-          "nginx.service"
+          "caddy.service"
         ];
 
         wants = [
           "pocket-id.service"
-          "nginx.service"
+          "caddy.service"
         ];
 
         serviceConfig.RestartSec = "10s";

@@ -114,15 +114,17 @@
 
       persist.directories = [ "/var/lib/org-caldav" ];
 
-      me.hostSecrets.radicale_users.owner = config.services.nginx.user;
+      me.hostSecrets.radicale_users.owner = config.services.caddy.user;
 
       me.services = {
         radicale = {
           sso = true;
 
           extraConfig = ''
-            auth_request_set $sso_username $upstream_http_x_auth_request_preferred_username;
-            proxy_set_header X-Remote-User $sso_username;
+            request_header -X_Remote_User
+            request_header -X-Remote_User
+            request_header -X_Remote-User
+            request_header X-Remote-User {header.X-Auth-Request-Preferred-Username}
           '';
         };
         radicale-dav = {
@@ -131,9 +133,14 @@
           visible = false;
 
           extraConfig = ''
-            auth_basic "Radicale";
-            auth_basic_user_file ${config.sops.secrets.radicale_users.path};
-            proxy_set_header X-Remote-User $remote_user;
+            basic_auth bcrypt Radicale {
+              import ${config.sops.secrets.radicale_users.path}
+            }
+
+            request_header -X_Remote_User
+            request_header -X-Remote_User
+            request_header -X_Remote-User
+            request_header X-Remote-User {http.auth.user.id}
           '';
         };
       };

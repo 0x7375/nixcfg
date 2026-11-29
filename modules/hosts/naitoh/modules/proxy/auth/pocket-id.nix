@@ -17,11 +17,6 @@
         me.services.pocket-id = {
           subdomain = "id";
           port = 1411;
-
-          extraConfig = ''
-            proxy_buffer_size 16k;
-            proxy_buffers 8 16k;
-          '';
         };
 
         me.hostSecrets."pocket-id/encryption_key" = { };

@@ -188,6 +188,10 @@
         port = 8384;
         sso = true;
         proxyAuthSecret = "syncthing/basic_auth";
+
+        proxyExtraConfig = ''
+          header_up Host {upstream_hostport}
+        '';
       };
 
       me.hostSecrets."syncthing/key".owner = "syncthing";

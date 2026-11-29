@@ -46,8 +46,6 @@
               description = "Constructed public URL for this service";
             };
 
-            webSockets = mkEnableOption "Enable websocket proxying";
-
             sso = mkEnableOption "Protect the service with single sign-on";
 
             proxyAuthSecret = mkOption {
@@ -65,7 +63,13 @@
             extraConfig = mkOption {
               type = types.lines;
               default = "";
-              description = "Extra configuration passed to nginx";
+              description = "Extra Caddyfile configuration";
+            };
+
+            proxyExtraConfig = mkOption {
+              type = types.lines;
+              default = "";
+              description = "Extra Caddy reverse_proxy directives";
             };
           };
         };
@@ -103,9 +107,6 @@
         attic = {
           subdomain = "cache";
           port = 8082;
-          extraConfig = ''
-            client_max_body_size 0;
-          '';
         };
       };
     };

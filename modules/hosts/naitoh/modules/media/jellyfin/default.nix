@@ -10,7 +10,6 @@
       me.services.jellyfin = {
         subdomain = "media";
         port = config.nixflix.jellyfin.network.publicHttpPort;
-        webSockets = true;
       };
 
       hardware.graphics = {
@@ -40,8 +39,7 @@
       ];
 
       me.hostSecrets."jellyfin/api_key" = { };
-      me.hostSecrets."jellyfin/admin_pw" = { };
-      me.hostSecrets."jellyfin/user_pw" = { };
+      me.hostSecrets."jellyfin/seerr_pw" = { };
 
       # high priority under load
       systemd.services.jellyfin.serviceConfig = {
@@ -123,7 +121,7 @@
             };
 
           users.seerr = {
-            password._secret = config.sops.secrets."jellyfin/admin_pw".path;
+            password._secret = config.sops.secrets."jellyfin/seerr_pw".path;
             policy = {
               isAdministrator = true;
               isHidden = true;
@@ -147,7 +145,6 @@
             customCss = builtins.readFile ./style.css;
           };
 
-          users.${config.me.user}.password._secret = config.sops.secrets."jellyfin/user_pw".path;
           apiKey._secret = config.sops.secrets."jellyfin/api_key".path;
 
           encoding = {

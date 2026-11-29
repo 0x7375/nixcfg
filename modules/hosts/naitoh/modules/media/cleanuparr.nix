@@ -9,7 +9,6 @@
       me.services.cleanuparr = {
         subdomain = "cleanup";
         port = 11011;
-        webSockets = true;
       };
 
       systemd.tmpfiles.settings.cleanuparr."/data/main/.state/cleanuparr".d = {

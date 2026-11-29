@@ -11,6 +11,8 @@
 
       proxyAuthServices = lib.filterAttrs (_: service: service.proxyAuthSecret != null) services;
 
+      authEnv = name: "AUTH_${lib.toUpper (lib.replaceStrings [ "-" ] [ "_" ] name)}";
+
       errorPages = {
         "403" = {
           codes = "403";
@@ -45,136 +47,81 @@
         };
       };
 
-      errorConfig = lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (
-          name: page: "error_page ${page.codes} /__errors/${name}.$error_format;"
-        ) errorPages
+      errorRoot = pkgs.linkFarm "error-pages" (
+        lib.mapAttrsToList (name: page: {
+          name = "${name}.html";
+          path = pkgs.writeText "${name}.html" (
+            lib.replaceStrings
+              [ "@code@" "@title@" "@message@" "@action@" "@href@" ]
+              [ name page.title page.message page.action page.href ]
+              (builtins.readFile ./error.html)
+          );
+        }) errorPages
       );
 
-      errorLocations =
-        lib.mapAttrs' (
-          name: page:
-          lib.nameValuePair "= /__errors/${name}.html" {
-            alias = "${pkgs.writeText "${name}.html" (
-              lib.replaceStrings
-                [ "@code@" "@title@" "@message@" "@action@" "@href@" ]
-                [ name page.title page.message page.action page.href ]
-                (builtins.readFile ./error.html)
-            )}";
-
-            extraConfig = ''
-              internal;
-              add_header Cache-Control "no-store" always;
-            '';
+      errorConfig = lib.concatStringsSep "\n" (
+        lib.mapAttrsToList (name: page: ''
+          handle_errors ${page.codes} {
+            root * ${errorRoot}
+            rewrite * /${name}.html
+            header Cache-Control "no-store"
+            file_server
           }
-        ) errorPages
-        // lib.mapAttrs' (
-          name: page:
-          lib.nameValuePair "= /__errors/${name}.txt" {
-            alias = "${pkgs.writeText "${name}.txt" (page.title + "\n")}";
+        '') errorPages
+      );
 
-            extraConfig = ''
-              internal;
-              default_type text/plain;
-              add_header Cache-Control "no-store" always;
-            '';
-          }
-        ) errorPages;
-
-      ssoLocations =
-        let
-          proxyPass = "http://127.0.0.1:4180";
-
-          proxyHeaders = ''
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $remote_addr;
-            proxy_set_header X-Forwarded-Host $host;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_set_header X-Forwarded-Uri $request_uri;
-          '';
-        in
-        {
-          "/oauth2/" = {
-            inherit proxyPass;
-            recommendedProxySettings = false;
-
-            extraConfig = proxyHeaders + ''
-              proxy_set_header X-Auth-Request-Redirect $request_uri;
-            '';
-          };
-
-          "= /oauth2/auth" = {
-            inherit proxyPass;
-            recommendedProxySettings = false;
-
-            extraConfig = proxyHeaders + ''
-              internal;
-              proxy_pass_request_body off;
-              proxy_set_header Content-Length "";
-            '';
-          };
-        };
-
-      ssoConfig = ''
-        auth_request /oauth2/auth;
-        error_page 401 = /oauth2/start;
-
-        ${errorConfig}
-      '';
+      mkHost = extraConfig: {
+        useACMEHost = domain;
+        extraConfig = ''
+          import errors
+          ${extraConfig}
+        '';
+      };
 
       mkSubDomain =
         name:
         {
-          port ? null,
-          root ? null,
-          path ? "",
-          webSockets ? false,
-          extraConfig ? "",
-          sso ? false,
-          proxyAuthSecret ? null,
+          port,
+          root,
+          path,
+          sso,
+          proxyAuthSecret,
+          extraConfig,
+          proxyExtraConfig,
           ...
         }:
-        {
-          forceSSL = true;
-          useACMEHost = domain;
-          extraConfig = errorConfig;
+        mkHost ''
+          route {
+            ${lib.optionalString (path != "") ''
+              redir / /${path} 302
+            ''}
 
-          locations =
-            errorLocations
-            // {
-              "/" =
-                (
-                  if root != null then
-                    {
-                      inherit root;
-                    }
-                  else
-                    {
-                      proxyPass = "http://127.0.0.1:${toString port}";
-                      proxyWebsockets = webSockets;
-                    }
-                )
-                // {
-                  extraConfig =
-                    lib.optionalString sso ssoConfig
-                    + lib.optionalString (proxyAuthSecret != null) ''
-                      include ${config.sops.templates."${name}-auth.conf".path};
-                    ''
-                    + extraConfig;
-                };
+            ${lib.optionalString sso "import sso"}
+
+            ${extraConfig}
+
+            ${
+              if root != null then
+                ''
+                  root * ${root}
+                  file_server
+                ''
+              else
+                ''
+                  reverse_proxy 127.0.0.1:${toString port} {
+                    ${lib.optionalString (proxyAuthSecret != null) ''
+                      header_up Authorization "Basic {env.${authEnv name}}"
+                    ''}
+                    ${proxyExtraConfig}
+                  }
+                ''
             }
-            // lib.optionalAttrs (path != "") {
-              "= /" = {
-                return = "302 /${path}";
-              };
-            }
-            // lib.optionalAttrs sso ssoLocations;
-        };
+          }
+        '';
 
       generatedHtml =
         let
-          visible = lib.filterAttrs (_: service: service.visible) config.me.services;
+          visible = lib.filterAttrs (_: service: service.visible) services;
           links = lib.concatStringsSep "\n" (
             lib.mapAttrsToList (name: service: ''<li><a href="${service.url}">${name}</a></li>'') visible
           );
@@ -218,6 +165,17 @@
             </body>
           </html>
         '';
+
+      homepage = pkgs.linkFarm "homelab" [
+        {
+          name = "index.html";
+          path = pkgs.writeText "index.html" generatedHtml;
+        }
+        {
+          name = "img";
+          path = ./img;
+        }
+      ];
     in
     {
       assertions = lib.mapAttrsToList (name: service: {
@@ -225,73 +183,99 @@
         message = "${name}: proxyAuthSecret requires a proxied service with SSO";
       }) proxyAuthServices;
 
-      networking.firewall.allowedTCPPorts = [
-        80
-        443
-      ];
-
-      systemd.tmpfiles.rules =
-        let
-          content = builtins.replaceStrings [ "\n" ] [ "\\n" ] generatedHtml;
-        in
-        [
-          "f+ /var/www/index.html 0644 root root - ${content}"
-        ];
-
-      services.nginx = {
+      services.caddy = {
         enable = true;
-        recommendedProxySettings = true;
+        openFirewall = true;
 
-        # Serve HTML error pages to browsers and plaintext to other clients.
-        appendHttpConfig = ''
-          map $http_accept $error_format {
-            default      txt;
-            ~*text/html  html;
+        environmentFile = config.sops.templates."caddy.env".path;
+
+        globalConfig = ''
+          auto_https disable_certs
+          admin unix//run/caddy/admin.sock
+          persist_config off
+        '';
+
+        extraConfig = ''
+          (errors) {
+            ${errorConfig}
+          }
+
+          (sso) {
+            route {
+              error /oauth2/auth 404
+
+              reverse_proxy /oauth2/* 127.0.0.1:4180 {
+                header_up X-Real-IP {remote_host}
+                header_up X-Forwarded-Uri {uri}
+                header_up X-Auth-Request-Redirect {uri}
+              }
+
+              request_header -X-Auth-Request-Preferred-Username
+
+              forward_auth 127.0.0.1:4180 {
+                uri /oauth2/auth
+                header_up X-Real-IP {remote_host}
+                copy_headers X-Auth-Request-Preferred-Username
+
+                @unauthenticated status 401
+                handle_response @unauthenticated {
+                  reverse_proxy 127.0.0.1:4180 {
+                    method GET
+                    rewrite /oauth2/start?
+                    header_up X-Real-IP {remote_host}
+                    header_up X-Forwarded-Uri {http.request.orig_uri}
+                    header_up X-Auth-Request-Redirect {http.request.orig_uri}
+                  }
+                }
+
+                @denied status 403
+                handle_response @denied {
+                  error 403
+                }
+
+                @failed status 5xx
+                handle_response @failed {
+                  error 502
+                }
+              }
+            }
+          }
+
+          http://${domain}, http://*.${domain} {
+            redir https://{host}{uri} 308
+          }
+
+          http:// {
+            abort
+          }
+
+          https:// {
+            abort
           }
         '';
 
         virtualHosts = {
-          _ = {
-            default = true;
-            addSSL = true;
-            useACMEHost = domain;
-            extraConfig = "return 444;";
-          };
+          "${domain}" = mkHost ''
+            root * ${homepage}
+            file_server
+          '';
 
-          "*.${domain}" = {
-            forceSSL = true;
-            useACMEHost = domain;
-            extraConfig = errorConfig;
+          "*.${domain}" = mkHost ''
+            error 404
+          '';
 
-            locations = errorLocations // {
-              "/".return = "404";
-            };
-          };
-
-          "${domain}" = {
-            forceSSL = true;
-            enableACME = true;
-            extraConfig = errorConfig;
-
-            locations = errorLocations // {
-              "/".root = "/var/www";
-              "/img/".alias = "${./img}/";
-            };
-          };
-
-          "router.${domain}" = {
-            forceSSL = true;
-            useACMEHost = domain;
-            extraConfig = errorConfig;
-
-            locations = errorLocations // {
-              "/".proxyPass = "http://${config.me.networkIps.gateway}";
-            };
-          };
+          "router.${domain}" = mkHost ''
+            reverse_proxy http://${config.me.networkIps.gateway}
+          '';
         }
         // lib.mapAttrs' (
           name: service: lib.nameValuePair "${service.subdomain}.${domain}" (mkSubDomain name service)
         ) services;
+      };
+
+      systemd.services.caddy.serviceConfig = {
+        RuntimeDirectory = "caddy";
+        RuntimeDirectoryMode = "0700";
       };
 
       me.hostSecrets = {
@@ -303,20 +287,26 @@
         "cloudflare.env".content = ''
           CLOUDFLARE_DNS_API_TOKEN=${config.sops.placeholder.cloudflare_dns_token}
         '';
-      }
-      // lib.mapAttrs' (
-        name: service:
-        lib.nameValuePair "${name}-auth.conf" {
-          content = ''
-            proxy_set_header Authorization "Basic ${config.sops.placeholder.${service.proxyAuthSecret}}";
-          '';
 
-          owner = config.services.nginx.user;
-          mode = "0400";
+        "caddy.env" = {
+          restartUnits = [ "caddy.service" ];
+
+          content = lib.concatStringsSep "\n" (
+            lib.mapAttrsToList (name: service: ''
+              ${authEnv name}=${config.sops.placeholder.${service.proxyAuthSecret}}
+            '') proxyAuthServices
+          );
+        };
+      };
+
+      persist.directories = [
+        "/var/lib/acme"
+        {
+          directory = "/var/lib/caddy";
+          inherit (config.services.caddy) user group;
+          mode = "0700";
         }
-      ) proxyAuthServices;
-
-      persist.directories = [ "/var/lib/acme" ];
+      ];
 
       security.acme = {
         acceptTerms = true;

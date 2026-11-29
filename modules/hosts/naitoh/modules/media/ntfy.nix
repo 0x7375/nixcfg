@@ -13,7 +13,6 @@
       me.services.ntfy = {
         subdomain = "notify";
         port = 8719;
-        webSockets = true;
       };
 
       me.hostSecrets."ntfy/token" = { };

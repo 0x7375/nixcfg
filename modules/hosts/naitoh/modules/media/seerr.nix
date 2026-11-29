@@ -85,7 +85,7 @@
 
           jellyfin = {
             adminUsername = "seerr";
-            adminPassword._secret = config.sops.secrets."jellyfin/admin_pw".path;
+            adminPassword._secret = config.sops.secrets."jellyfin/seerr_pw".path;
             externalHostname = config.me.services.jellyfin.url;
             enableAllLibraries = true;
           };

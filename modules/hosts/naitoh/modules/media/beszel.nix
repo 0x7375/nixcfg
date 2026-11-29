@@ -14,7 +14,6 @@
         subdomain = "home";
         inherit port;
         path = "system/f6jdrznyx4hxkq4";
-        webSockets = true;
       };
 
       persist.directories = [
