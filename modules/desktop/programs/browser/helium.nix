@@ -75,6 +75,14 @@ let
         "https://clients2.9oo91e.qjz9zk/service/update2/crx"
       ];
 
+      SiteSearchSettings = [
+        {
+          name = "Multiverse";
+          shortcut = "mv";
+          url = "https://nixmultiverse.com/?q={searchTerms}";
+        }
+      ];
+
       "3rdparty".extensions = {
         ${extensions.ublock}.adminSettings = builtins.toJSON {
           userSettings = {
