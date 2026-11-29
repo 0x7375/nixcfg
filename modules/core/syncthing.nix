@@ -118,7 +118,7 @@
         };
         documents = {
           path = "documents";
-          devices = linux ++ android;
+          devices = windows ++ linux ++ android;
         };
         photos = {
           path = "photos";
