@@ -101,30 +101,34 @@
         };
         wantedBy = [ "default.target" ];
       };
-    };
 
-  perSystem =
-    {
-      pkgs,
-      lib,
-      config,
-      ...
-    }:
-    {
-      packages =
-        let
-          dir = ../_scripts;
-          files = builtins.readDir dir;
-          nixFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".nix" name) files;
-        in
-        lib.mapAttrs' (
-          name: _:
-          lib.nameValuePair (lib.removeSuffix ".nix" name) (
-            pkgs.callPackage (dir + "/${name}") {
-              inherit inputs;
-              my = config.packages;
-            }
-          )
-        ) nixFiles;
+      nixpkgs.overlays = [
+        (
+          final: prev:
+          let
+            dir = ../_scripts;
+
+            nixFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".nix" name) (
+              builtins.readDir dir
+            );
+
+            callPackage = lib.callPackageWith (
+              final
+              // {
+                inherit inputs config;
+                pkgs = final;
+                inherit (final) my;
+              }
+            );
+          in
+          {
+            my =
+              (prev.my or { })
+              // lib.mapAttrs' (
+                name: _: lib.nameValuePair (lib.removeSuffix ".nix" name) (callPackage (dir + "/${name}") { })
+              ) nixFiles;
+          }
+        )
+      ];
     };
 }

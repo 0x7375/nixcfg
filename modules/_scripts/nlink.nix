@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ writeShellApplication, ... }:
 
-pkgs.writeShellApplication {
+writeShellApplication {
   name = "nlink";
   text = ''
     # https://github.com/iynaix/dotfiles/blob/bd2f8aaea20abf76dc1dcd54071b8037e3bfa088/modules/shell/nix/packages.nix

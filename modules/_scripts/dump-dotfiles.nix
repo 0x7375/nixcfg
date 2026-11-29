@@ -1,8 +1,13 @@
-{ pkgs, ... }:
+{
+  coreutils,
+  findutils,
+  gnused,
+  writeShellApplication,
+}:
 
-pkgs.writeShellApplication {
+writeShellApplication {
   name = "dump-dotfiles";
-  runtimeInputs = with pkgs; [
+  runtimeInputs = [
     coreutils
     findutils
     gnused

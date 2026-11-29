@@ -200,7 +200,6 @@ in
       ];
 
       packages = [
-        pkgs.my.fossify
         (mkNeovim {
           inherit pkgs mv;
           lsp = false;

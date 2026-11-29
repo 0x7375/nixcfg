@@ -1,8 +1,15 @@
-{ pkgs, ... }:
+{
+  coreutils,
+  findutils,
+  git,
+  python3,
+  writeText,
+  writeShellApplication,
+}:
 
 let
   importer =
-    pkgs.writeText "ai-import.py"
+    writeText "ai-import.py"
       # py
       ''
         import json
@@ -343,10 +350,10 @@ let
                 sys.exit(130)
       '';
 in
-pkgs.writeShellApplication {
+writeShellApplication {
   name = "ai-import";
 
-  runtimeInputs = with pkgs; [
+  runtimeInputs = [
     coreutils
     findutils
     git

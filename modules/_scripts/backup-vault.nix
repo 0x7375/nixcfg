@@ -1,11 +1,16 @@
-{ pkgs, ... }:
-let
-  server = "naitoh";
-in
-pkgs.writeShellApplication {
+{
+  config,
+  zip,
+  openssh,
+  coreutils,
+  libfido2,
+  gawk,
+  writeShellApplication,
+}:
+writeShellApplication {
   name = "backup-vault";
 
-  runtimeInputs = with pkgs; [
+  runtimeInputs = [
     zip
     openssh
     coreutils
@@ -17,7 +22,7 @@ pkgs.writeShellApplication {
     # bash
     ''
       REMOTE_PATH=/data/main/backups/vault-export
-      REMOTE="root@${server}"
+      REMOTE="root@${config.me.server}"
       USAGE="Usage: backup-vault <export-file>... <usb-mount-path>"
 
       (( $# >= 2 )) || { echo "$USAGE"; exit 1; }

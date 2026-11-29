@@ -245,111 +245,19 @@
               ];
             });
 
-            my =
-              let
-                expectScript =
-                  final.writeScript "fido2-expect"
-                    # expect
-                    ''
-                      #!${lib.getExe final.expect} -f
-                      set outfile [lindex $argv 0]
-                      set infile  [lindex $argv 1]
-                      set ageargs [lrange $argv 2 end]
-                      gets stdin pin
-
-                      log_user 0
-                      set timeout -1
-
-                      spawn age {*}$ageargs -o $outfile $infile
-
-                      expect {
-                          -re {PIN.*: $} { send -- "$pin\r"; exp_continue }
-                          -re {.*waiting.*} { exit 1 }
-                          timeout { exit 1 }
-                          eof
-                      }
-
-                      catch {wait} result
-                      set code [lindex $result 3]
-                      if {$code ne "" && $code != 0} { exit 1 }
-                      if {![file exists $outfile]} { exit 1 }
-                      exit 0
-                    '';
-
-                mkPinLoop = final.writeShellScript "fido2-pin-loop" ''
-                  PIN_FILE="/run/user/$(id -u)/noctalia_password"
-                  CMD_DESC="$1"; shift
-                  RUN="$1"; shift
-
-                  RETRY="0"
-                  while true; do
-                    rm -f "$PIN_FILE"
-                    mkfifo -m 600 "$PIN_FILE"
-
-                    ${final.lib.getExe final.noctalia} msg panel-open me/ask-password:ask-password "$RETRY::$CMD_DESC" >/dev/null 2>&1
-
-                    PIN=$(cat "$PIN_FILE")
-                    rm -f "$PIN_FILE"
-                    [ -z "$PIN" ] && exit 1
-
-                    if printf "%s\n" "$PIN" | "$RUN" "$@"; then
-                      ${final.lib.getExe final.noctalia} msg panel-close me/ask-password:ask-password >/dev/null 2>&1
-                      exit 0
-                    fi
-                    RETRY="1"
-                  done
-                '';
-              in
-              (prev.my or { })
-              // {
-                lock = import ./_scripts/lock.nix final;
-
-                fido2-decrypt = final.writeShellScript "fido2-decrypt" ''
-                  if [ "$#" -ne 2 ]; then exit 1; fi
-                  IDFILE="$1"
-                  SECFILE="$2"
-                  OUTFILE=$(mktemp -p "$XDG_RUNTIME_DIR")
-                  trap 'shred -u "$OUTFILE" 2>/dev/null || rm -f "$OUTFILE"' EXIT
-
-                  CMD_DESC="age -d -i $(basename "$IDFILE") $(basename "$SECFILE")"
-
-                  ${mkPinLoop} "$CMD_DESC" ${expectScript} "$OUTFILE" "$SECFILE" -d -i "$IDFILE" \
-                    && cat "$OUTFILE"
-                '';
-
-                fido2-encrypt = final.writeShellScript "fido2-encrypt" ''
-                  INFILE=$(mktemp -p "$XDG_RUNTIME_DIR")
-                  OUTFILE=$(mktemp -p "$XDG_RUNTIME_DIR")
-                  trap 'shred -u "$INFILE" "$OUTFILE" 2>/dev/null || rm -f "$INFILE" "$OUTFILE"' EXIT
-                  cat > "$INFILE"
-
-                  CMD_DESC="age -e $*"
-
-                  ${mkPinLoop} "$CMD_DESC" ${expectScript} "$OUTFILE" "$INFILE" -e "$@" \
-                    && cat "$OUTFILE"
-                '';
-              };
+            my = (prev.my or { }) // {
+              lock = import ./_scripts/lock.nix final;
+            };
           })
         ];
 
         packages = with pkgs; [
           noctalia
-          udisks
           ddcutil
           age-plugin-fido2prf
           mv.latest.bitwarden-cli
           wtype
-          (pkgs.writeShellScriptBin "fido2-encrypt" ''
-            exec ${pkgs.my.fido2-encrypt} \
-              -i ${config.me.hosts.mainKey.securityKey.prfPath} \
-              -i ${config.me.hosts.backupKey.securityKey.prfPath} \
-              "$@"
-          '')
-          (pkgs.writeShellScriptBin "fido2-decrypt" ''
-            exec ${pkgs.my.fido2-decrypt} \
-              ${config.me.host.securityKey.prfPath} \
-              "$@"
-          '')
+          my.fido2
         ];
 
         sops.secrets.calendar_default_pw.owner = config.me.user;

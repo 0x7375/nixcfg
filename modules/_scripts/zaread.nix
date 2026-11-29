@@ -1,16 +1,21 @@
 # https://github.com/paoloap/zaread
-{ pkgs, ... }:
+{
+  writeShellApplication,
+  file,
+  libreoffice,
+  stdenv,
+  lib,
+  ...
+}:
 
-pkgs.writeShellApplication {
+writeShellApplication {
   name = "zaread";
-  runtimeInputs =
-    with pkgs;
-    [
-      file
-    ]
-    ++ lib.optionals stdenv.isLinux [
-      libreoffice
-    ];
+  runtimeInputs = [
+    file
+  ]
+  ++ lib.optionals stdenv.isLinux [
+    libreoffice
+  ];
   text = ''
     ## zaread - a simple script created by paoloap.
 
