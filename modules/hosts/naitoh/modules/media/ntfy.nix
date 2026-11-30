@@ -28,7 +28,7 @@
                   --header @- \
                   --data-raw "$1" \
                 "http://127.0.0.1:${toString config.me.services.ntfy.port}/status" \
-                <<< "Authorization: Bearer $(< "${config.sops.secrets.ntfy_token.path}")"
+                <<< "Authorization: Bearer $(< "${config.sops.secrets."ntfy/token".path}")"
             ''
         );
       };
