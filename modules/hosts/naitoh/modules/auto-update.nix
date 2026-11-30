@@ -129,7 +129,7 @@
 
           if [[ -e /var/lib/auto-upgrade/paused ]]; then
               echo "Automatic upgrade skipped: manually paused"
-              ${config.me.ntfy.notify} "Automatic upgrade skipped: manually paused" || true
+              ${config.me.ntfyNotify} "Automatic upgrade skipped: manually paused" || true
               exit 0
           fi
 
