@@ -21,7 +21,7 @@
           {
             config-version = 2;
             after-startup-command = [ ];
-            accordion-padding = 50;
+            accordion-padding = 0;
             enable-normalization-flatten-containers = true;
             enable-normalization-opposite-orientation-for-nested-containers = true;
 
@@ -45,7 +45,7 @@
               inner.horizontal = 0;
               inner.vertical = 0;
               outer.left = 0;
-              outer.bottom = 0;
+              outer.bottom = -1;
               outer.top = 0;
               outer.right = 0;
             };
@@ -80,8 +80,8 @@
                 "${super}-j" = "focus down";
                 "${super}-k" = "focus up";
                 "${super}-l" = "focus right";
-                "${super}-p" = "focus left";
-                "${super}-n" = "focus right";
+                "${super}-p" = "focus --wrap-around dfs-prev";
+                "${super}-n" = "focus --wrap-around dfs-next";
 
                 "${super}-shift-h" = "move left";
                 "${super}-shift-j" = "move down";
