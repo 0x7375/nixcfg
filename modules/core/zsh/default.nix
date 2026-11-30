@@ -63,51 +63,72 @@
           alias -g @copy="| _smart_copy"
         '';
 
-      hj.xdg.config.files."zsh/history.zsh".text = # zsh
+      hj.xdg.config.files."zsh/history.zsh".text =
+        let
+          historyMerge =
+            pkgs.runCommandCC "zsh-history-merge"
+              {
+                nativeBuildInputs = [ pkgs.rustc ];
+              }
+              ''
+                mkdir -p "$out/bin"
+                rustc --edition=2021 -O ${./merge-history.rs} \
+                  -o "$out/bin/zsh-history-merge"
+              '';
+        in
+        # zsh
         ''
-          hist_dir="$XDG_STATE_HOME"/zsh
-          mkdir -p "$hist_dir" > /dev/null
+          hist_dir="$XDG_STATE_HOME/zsh"
+          hist_local="$XDG_STATE_HOME/zsh-local"
+          hist_merged="$hist_local/history"
+          hist_lock="$hist_local/.lock"
 
-          export HISTFILE="$hist_dir"/history 
+          zmodload zsh/system || return 1
 
-          # generate a unique ID once per machine to avoid
-          # syncthing conflicts on new install (darwin doesn't have a /etc/machine-id)
-          id_file="$hist_dir/machine_id"
-          [[ ! -f "$id_file" ]] && uuidgen > "$id_file"
-          machine_id=$(< "$id_file")
+          # Only hist_dir is synchronized.
+          (
+            umask 077
+            mkdir -p "$hist_dir" "$hist_local" || exit 1
+            touch "$hist_lock" || exit 1
+            zsystem flock "$hist_lock" || exit 1
+            if [[ ! -s "$hist_local/machine_id" ]]; then
+              uuidgen > "$hist_local/machine_id" || exit 1
+            fi
+          ) || return 1
 
+          machine_id=$(< "$hist_local/machine_id")
           HOSTFILE="$hist_dir/$(hostname)_''${machine_id}_history"
-          touch "$HISTFILE" "$HOSTFILE"
 
           HISTSIZE=5000000
-          SAVEHIST=5000000
+          SAVEHIST=0
+          unset HISTFILE
+          unsetopt sharehistory appendhistory incappendhistory incappendhistorytime
+          setopt histfcntllock
 
-          merge_histories() {
-            zmodload zsh/system 2>/dev/null
-            local lock_file="$hist_dir/.merge.lock"
+          # The subshell releases the lock on exit.
+          merge_histories() (
+            zsystem flock "$hist_lock" || return 1
+            ${historyMerge}/bin/zsh-history-merge "$hist_dir" "$hist_merged"
+            return $?
+          )
 
-            touch "$lock_file"
-            # Quit if a merge is going on
-            zsystem flock -t 0 "$lock_file" 2>/dev/null || return 0
-
-            # Keep only the most recent occurrence of each command across all history files, sorted by timestamp
-            # Replace every newline with a special char so sort and awk work, and add newlines back later
-            perl -0777 -pe 's/\\\n/\x01/g' "$hist_dir"/*_history 2>/dev/null \
-              | sort -t':' -k2,2n \
-              | awk '
-                  {
-                    if (match($0, /^: [0-9]+:[0-9]+;/)) cmd = substr($0, RLENGTH + 1)
-                    else cmd = $0
-                    lines[NR]=$0; cmds[NR]=cmd; seen[cmd]=NR
-                  }
-                  END { for (i=1;i<=NR;i++) if (seen[cmds[i]]==i) print lines[i] }
-                ' \
-              | perl -pe 's/\x01/\\\n/g' > "$HISTFILE"
+          history-refresh() {
+            merge_histories && fc -RI "$hist_merged"
           }
 
-          zshaddhistory() {
+          history_append() (
             emulate -L zsh
-            _HISTLINE=''${1%%$'\n'}
+            setopt extendedhistory histfcntllock
+            zsystem flock "$hist_lock" || return 1
+            fc -p || return 1
+            HISTSIZE=10
+            SAVEHIST=10
+            builtin print -rs -- "$1" || return 1
+            fc -A "$HOSTFILE"
+          )
+
+          zshaddhistory() {
+            _HISTLINE="''${1%$'\n'}"
             return 2
           }
 
@@ -116,23 +137,18 @@
             emulate -L zsh
 
             # command did not fail, is not empty, does not start with space, is not a single word
-            if (( (rc == 0 || rc == 130 || rc == 3 || rc == 4 || rc == 139) && ''${+_HISTLINE} && $#_HISTLINE )) \
-              && [[ ! $_HISTLINE =~ '^ ' ]] \
+            if (( rc == 0 || rc == 130 || rc == 3 || rc == 4 || rc == 139 )) \
+              && [[ -n $_HISTLINE && $_HISTLINE != ' '* ]] \
               && [[ ! $_HISTLINE =~ '^[a-zA-Z0-9_-]+$' ]]; then
-
-              # Escape newlines so they're conserved in history properly
-              # Ignore commands ending with a odd number of backslashes
-              local trailing_bs="''${_HISTLINE##*[^\\]}"
-              if ((''${#trailing_bs} % 2 == 0 )); then
-                builtin print -r -- ": $(date +%s):0;''${_HISTLINE//$'\n'/$'\\\n'}" >> "$HOSTFILE"
-              fi
+              history_append "$_HISTLINE"
             fi
-            
-            merge_histories &!
+
             unset _HISTLINE
             return $rc
           }
+
           merge_histories
+          [[ -f $hist_merged ]] && fc -R "$hist_merged"
         '';
 
       hj.xdg.config.files."zsh/opts.zsh".text = # zsh
@@ -273,14 +289,20 @@
           zle -N fzf-file-widget
 
           fzf-history-widget() {
-            # Fzf splits on \x00 so we can draw multiline commands properly
-            local -r selected=$(fc -rl 1 \
-              | perl -0777 -pe 's/\n/\x00/g; s/\\n/\n/g' \
-              | ${lib.getExe pkgs.fzf} --read0 --height 40% --reverse --no-separator --query="$LBUFFER")
-            
+            emulate -L zsh
+            zmodload zsh/parameter || return 1
+
+            local selected=$(
+              builtin printf '%s\t%s\000' "''${(kv)history[@]}" \
+                | ${lib.getExe pkgs.fzf} \
+                  --read0 --no-multi --scheme=history \
+                  --delimiter=$'\t' --nth=2.. \
+                  --height 40% --reverse --no-separator --query="$LBUFFER"
+            )
+
             if [[ -n $selected ]]; then
-              local num=$(echo "$selected" | awk '{print $1}')
-              zle vi-fetch-history -n $num
+              local num="''${selected%%$'\t'*}"
+              [[ $num == <-> ]] && zle vi-fetch-history -n "$num"
             fi
             zle reset-prompt
           }
@@ -378,6 +400,7 @@
     persistUser.directories = [
       ".cache/zsh"
       ".local/state/zsh"
+      ".local/state/zsh-local"
     ];
   };
 

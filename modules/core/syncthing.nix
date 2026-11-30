@@ -78,10 +78,6 @@
           path = ".local/state/zsh";
           serverPath = "zsh";
           devices = linux ++ macOS;
-          ignorePatterns = [
-            "machine_id"
-            "history"
-          ];
         };
         pictures = {
           path = "pictures";
