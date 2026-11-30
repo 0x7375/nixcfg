@@ -70,6 +70,7 @@
           "font-0xproto-nerd-font"
           "raycast"
           "linearmouse"
+          "tailscale-app"
         ];
         onActivation.cleanup = "zap";
       };
