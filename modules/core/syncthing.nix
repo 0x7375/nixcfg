@@ -1,9 +1,8 @@
 { self, ... }:
 
 {
-  flake.modules.nixos.syncthing =
+  flake.modules.generic.syncthing =
     {
-      pkgs,
       config,
       lib,
       ...
@@ -43,30 +42,6 @@
       };
     in
     {
-      # allow watching more files
-      boot.kernel.sysctl."fs.inotify.max_user_watches" = 524288;
-
-      services.syncthing = {
-        enable = true;
-        package = pkgs.syncthing;
-        overrideDevices = true;
-        overrideFolders = true;
-        guiPasswordFile = config.sops.secrets.syncthing_pw.path;
-        key = config.sops.secrets."syncthing/key".path;
-        cert = "${pkgs.writeText "cert" ''
-          -----BEGIN CERTIFICATE-----
-          ${config.me.host.syncthing.cert}
-          -----END CERTIFICATE-----
-        ''}";
-        settings = {
-          options = {
-            urAccepted = -1;
-            relaysEnabled = false;
-          };
-          gui.user = "admin";
-        };
-      };
-
       me.syncthing.folders = {
         ds = {
           path = "games/ds";
@@ -139,6 +114,38 @@
         notes = {
           path = "notes";
           devices = pc ++ android;
+        };
+      };
+    };
+
+  flake.modules.nixos.syncthing =
+    {
+      pkgs,
+      config,
+      ...
+    }:
+    {
+      # allow watching more files
+      boot.kernel.sysctl."fs.inotify.max_user_watches" = 524288;
+
+      services.syncthing = {
+        enable = true;
+        package = pkgs.syncthing;
+        overrideDevices = true;
+        overrideFolders = true;
+        guiPasswordFile = config.sops.secrets.syncthing_pw.path;
+        key = config.sops.secrets."syncthing/key".path;
+        cert = "${pkgs.writeText "cert" ''
+          -----BEGIN CERTIFICATE-----
+          ${config.me.host.syncthing.cert}
+          -----END CERTIFICATE-----
+        ''}";
+        settings = {
+          options = {
+            urAccepted = -1;
+            relaysEnabled = false;
+          };
+          gui.user = "admin";
         };
       };
     };
@@ -224,9 +231,22 @@
       ...
     }:
     let
-      inherit (config.me) user home;
+      inherit (config.me) user home hostname;
+      cfg = config.me.syncthing;
+
+      activeFolders = lib.filterAttrs (_: f: lib.elem hostname f.devices) cfg.folders;
     in
     {
+      imports = [ self.modules.generic.syncthing ];
+
+      hj.files = lib.mapAttrs' (
+        _: f:
+        lib.nameValuePair "${f.path}/.stignore" {
+          text = lib.concatLines (cfg.defaultPatterns ++ f.ignorePatterns);
+          type = "copy";
+        }
+      ) activeFolders;
+
       sops.secrets."syncthing/config" = {
         owner = user;
         sopsFile = "${secrets}/mach/config.xml";
