@@ -3,11 +3,38 @@
     {
       config,
       lib,
+      ...
+    }:
+    let
+      inherit (config.me) user;
+    in
+    {
+      imports = [
+        (lib.mkAliasOptionModule [ "hj" ] [ "hjem" "users" user ])
+      ];
+
+      hjem = {
+        users.${user}.enable = true;
+        clobberByDefault = true;
+      };
+    };
+
+  flake.modules.darwin.core =
+    { config, ... }:
+    {
+      system.primaryUser = config.me.user;
+    };
+
+  flake.modules.nixos.core =
+    {
+      lib,
+      config,
       pkgs,
       ...
     }:
     let
       inherit (config.me) user;
+
       mirrorToRoot = lib.mapAttrs (
         name: file:
         (removeAttrs file [
@@ -20,36 +47,19 @@
       );
     in
     {
-      imports = [
-        (lib.mkAliasOptionModule [ "hj" ] [ "hjem" "users" config.me.user ])
-      ];
+      persist.directories = [ "/var/lib/hjem" ];
 
-      hjem = {
-        users.${user}.enable = true;
-        users.root = {
-          enable = true;
-          files = mirrorToRoot config.hjem.users.${user}.files;
-          xdg.config.files = mirrorToRoot config.hjem.users.${user}.xdg.config.files;
-        };
-        clobberByDefault = true;
+      hjem.users.root = {
+        enable = true;
+        files = mirrorToRoot config.hjem.users.${user}.files;
+        xdg.config.files = mirrorToRoot config.hjem.users.${user}.xdg.config.files;
       };
 
       activation = ''
         ${lib.getExe' pkgs.systemd "systemctl"} start hjem-activate@root.service || true
       '';
-    };
 
-  flake.modules.nixos.core =
-    {
-      lib,
-      config,
-      pkgs,
-      ...
-    }:
-    {
-      persist.directories = [ "/var/lib/hjem" ];
-
-      users.users.${config.me.user} = {
+      users.users.${user} = {
         inherit (config.me) uid home;
         isNormalUser = true;
         initialPassword = "pw123";

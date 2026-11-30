@@ -2,9 +2,11 @@
 
 {
   flake.modules.darwin.homeVpn =
-    { mv, ... }:
+    { pkgs, ... }:
     {
-      packages = [ mv.latest.tailscale-gui ];
+      unfree-packages = [ "tailscale-gui" ];
+
+      packages = [ pkgs.tailscale-gui ];
     };
 
   flake.modules.nixos.homeVpn =

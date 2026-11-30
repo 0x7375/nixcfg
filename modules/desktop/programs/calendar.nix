@@ -1,5 +1,5 @@
 {
-  flake.modules.generic.desktop =
+  flake.modules.nixos.desktop =
     {
       config,
       pkgs,

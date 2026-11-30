@@ -147,7 +147,7 @@ in
         ]
         ++ (with scope.darwin; [
           secrets
-          homeVpnClient
+          homeVpn
           desktop
           kitty
           network

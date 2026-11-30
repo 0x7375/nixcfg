@@ -4,6 +4,7 @@
   flake.modules.generic.core =
     {
       lib,
+      config,
       ...
     }:
     {
@@ -32,6 +33,35 @@
       config = {
         programs.nix-index-database.comma.enable = true;
         programs.nix-index.enable = true;
+
+        nixpkgs.overlays = [
+          (
+            final: prev:
+            let
+              dir = ../_scripts;
+
+              nixFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".nix" name) (
+                builtins.readDir dir
+              );
+
+              callPackage = lib.callPackageWith (
+                final
+                // {
+                  inherit inputs config;
+                  pkgs = final;
+                  inherit (final) my;
+                }
+              );
+            in
+            {
+              my =
+                (prev.my or { })
+                // lib.mapAttrs' (
+                  name: _: lib.nameValuePair (lib.removeSuffix ".nix" name) (callPackage (dir + "/${name}") { })
+                ) nixFiles;
+            }
+          )
+        ];
       };
     };
 
@@ -101,34 +131,5 @@
         };
         wantedBy = [ "default.target" ];
       };
-
-      nixpkgs.overlays = [
-        (
-          final: prev:
-          let
-            dir = ../_scripts;
-
-            nixFiles = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".nix" name) (
-              builtins.readDir dir
-            );
-
-            callPackage = lib.callPackageWith (
-              final
-              // {
-                inherit inputs config;
-                pkgs = final;
-                inherit (final) my;
-              }
-            );
-          in
-          {
-            my =
-              (prev.my or { })
-              // lib.mapAttrs' (
-                name: _: lib.nameValuePair (lib.removeSuffix ".nix" name) (callPackage (dir + "/${name}") { })
-              ) nixFiles;
-          }
-        )
-      ];
     };
 }
