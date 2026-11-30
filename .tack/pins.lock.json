@@ -1,6 +1,7 @@
 {
   "$declared": {
-    "nd": "git+https://codeberg.org/0x7E/nd"
+    "nd": "git+https://codeberg.org/0x7E/nd",
+    "nix-homebrew": "github:zhaofengli/nix-homebrew"
   },
   "apple-silicon": {
     "type": "github",
@@ -134,9 +135,10 @@
     "type": "github",
     "owner": "zhaofengli",
     "repo": "nix-homebrew",
-    "rev": "de7953a08ed4bb9245be043e468561c17b89130d",
-    "narHash": "sha256-ORqLAo/hoJdsZC7UPAuEHev6S0+XIqKEC7vjo5prz1k=",
-    "lastModified": 1781389246
+    "rev": "b279e781fbfede43b2b20e7278cf3c5312ca3301",
+    "narHash": "sha256-qpfNQ5tFivEE9t7CsQcir3FTCr6zYji53YS9pm3AzyA=",
+    "lastModified": 1795755327,
+    "public": true
   },
   "nix-index-database": {
     "type": "github",
