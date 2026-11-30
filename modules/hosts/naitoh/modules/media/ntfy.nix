@@ -144,11 +144,6 @@
 
             serviceConfig = {
               Type = "exec";
-
-              LoadCredential = [
-                "ntfy_token:${config.sops.secrets."ntfy/token".path}"
-              ];
-
               ExecStart = "${failureNotifier}/bin/service-failure-notify %i";
             };
           };

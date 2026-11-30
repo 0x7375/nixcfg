@@ -25,10 +25,6 @@
           Type = "oneshot";
           RemainAfterExit = true;
           StateDirectory = "crash-notifier";
-
-          LoadCredential = [
-            "ntfy_token:${config.sops.secrets."ntfy/token".path}"
-          ];
         };
 
         script =

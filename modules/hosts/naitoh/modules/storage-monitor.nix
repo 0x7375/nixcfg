@@ -48,13 +48,7 @@
             check_filesystem "data" "$(get_usage /data/shared)"
           '';
 
-        serviceConfig = {
-          Type = "oneshot";
-
-          LoadCredential = [
-            "ntfy_token:${config.sops.secrets."ntfy/token".path}"
-          ];
-        };
+        serviceConfig.Type = "oneshot";
       };
 
       systemd.timers.storage-monitor = {
