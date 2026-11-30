@@ -93,7 +93,6 @@
               ];
               text = ''
                 unit="$1"
-                url="http://127.0.0.1:${toString port}/status"
 
                 notify() {
                   ${config.me.ntfyNotify} "Service $unit failed" || true

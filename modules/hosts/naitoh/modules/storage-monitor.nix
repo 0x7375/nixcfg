@@ -34,9 +34,11 @@
 
               if [[ -n $hit ]]; then
                 local lockfile="$lock_dir/''${name}_''${hit}"
-                [[ ! -f $lockfile ]] && \
-                  ${config.me.ntfyNotify} "''${name} filesystem at ''${usage}% (''${threshold_labels[$hit]})" && \
+
+                if [[ ! -f $lockfile ]]; then
+                  ${config.me.ntfyNotify} "''${name} filesystem at ''${usage}% (''${threshold_labels[$hit]})"
                   touch "$lockfile"
+                fi
               else
                 for t in "''${thresholds[@]}"; do rm -f "$lock_dir/''${name}_''${t}"; done
               fi
