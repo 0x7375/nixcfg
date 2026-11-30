@@ -18,8 +18,6 @@
         mach
 
         geim
-        shannon
-        lamarr
         yoshino
         ;
 
@@ -40,8 +38,6 @@
         macOS = [ mach ];
         pc = linux ++ windows ++ macOS;
         android = [
-          shannon
-          lamarr
           geim
         ];
       };
