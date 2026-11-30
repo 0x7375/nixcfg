@@ -153,6 +153,7 @@
     in
     {
       imports = [
+        self.modules.generic.syncthing
         self.modules.nixos.syncthing
       ];
 
@@ -181,43 +182,62 @@
     let
       inherit (config.me) hostname;
     in
-    {
-      me.services.syncthing = {
-        subdomain = "sync";
-        port = 8384;
-        sso = true;
-        proxyAuthSecret = "syncthing/basic_auth";
+    lib.mkMerge [
+      {
+        me.services.syncthing = {
+          subdomain = "sync";
+          port = 8384;
+          sso = true;
+          proxyAuthSecret = "syncthing/basic_auth";
 
-        proxyExtraConfig = ''
-          header_up Host {upstream_hostport}
-        '';
-      };
+          proxyExtraConfig = ''
+            header_up Host {upstream_hostport}
+          '';
+        };
 
-      me.hostSecrets."syncthing/key".owner = "syncthing";
-      sops.secrets.syncthing_pw.owner = "syncthing";
+        me.hostSecrets."syncthing/key".owner = "syncthing";
+        sops.secrets.syncthing_pw.owner = "syncthing";
 
-      users.users.syncthing.extraGroups = [ "media" ];
+        users.users.syncthing.extraGroups = [ "media" ];
 
-      me.syncthing.dataRoot = "/data/main/syncthing/";
+        me.syncthing.dataRoot = "/data/main/syncthing/";
 
-      persist.directories = [ "/var/lib/syncthing" ];
+        persist.directories = [ "/var/lib/syncthing" ];
 
-      services.syncthing = {
-        enable = lib.mkForce true;
-        openDefaultPorts = true;
-        settings.devices =
-          let
-            syncthingHosts = lib.filterAttrs (n: v: v.syncthing.id != null && n != hostname) config.me.hosts;
-          in
-          lib.mapAttrs (_: v: { inherit (v.syncthing) id; }) syncthingHosts;
-      };
+        services.syncthing = {
+          enable = lib.mkForce true;
+          openDefaultPorts = true;
+          settings.devices =
+            let
+              syncthingHosts = lib.filterAttrs (n: v: v.syncthing.id != null && n != hostname) config.me.hosts;
+            in
+            lib.mapAttrs (_: v: { inherit (v.syncthing) id; }) syncthingHosts;
+        };
 
-      systemd.tmpfiles.settings.syncthing."/data/main/syncthing".d = {
-        group = "syncthing";
-        mode = "0755";
-        user = "syncthing";
-      };
-    };
+        systemd.tmpfiles.settings.syncthing."/data/main/syncthing".d = {
+          group = "syncthing";
+          mode = "0755";
+          user = "syncthing";
+        };
+
+      }
+      (
+        let
+          dir = "/data/main/syncthing/zsh";
+          user = config.me.user;
+        in
+        {
+          me.zshHistoryDir = dir;
+          services.syncthing.settings.folders.zsh_history.ignorePerms = true;
+
+          systemd.tmpfiles.rules = [
+            "d ${dir} 0700 syncthing syncthing - -"
+            "a+ ${dir} - - - - u:${user}:rwx,d:u::rwx,d:u:${user}:rwx,d:u:syncthing:rwx,d:g::---,d:m::rwx,d:o::---"
+            "a+ ${dir}/*_history - - - - u:${user}:rw-,u:syncthing:rw-,g::---,m::rw-,o::---"
+          ];
+        }
+      )
+    ];
 
   flake.modules.darwin.mach =
     {

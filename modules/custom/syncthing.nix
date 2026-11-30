@@ -1,5 +1,3 @@
-{ self, ... }:
-
 {
   flake.modules.generic.syncthing =
     { lib, ... }:
@@ -88,8 +86,6 @@
       activeFolders = lib.filterAttrs (_: f: isServer || lib.elem hostname f.devices) cfg.folders;
     in
     {
-      imports = [ self.modules.generic.syncthing ];
-
       services.syncthing.settings.folders = lib.mapAttrs (_: f: {
         path = cfg.dataRoot + (if isServer then f.serverPath else f.path);
         devices = if isServer then f.devices else [ config.me.server ];
