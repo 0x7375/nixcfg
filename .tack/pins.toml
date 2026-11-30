@@ -104,6 +104,10 @@ url = "gh:nix-community/neovim-nightly-overlay"
 
 [inputs.mango]
 url = "gh:mangowm/mango/15e7d367077a2d1a72c88da761ab183228680823"
+follows = { scenefx = "scenefx" }
+# explicitely defined to prevent infinite recursion
+[inputs.scenefx]
+url = "gh:wlrfx/scenefx/37ccd723bef49e6891156ffafce8f549f01446cc"
 
 [inputs.noctalia]
 url = "gh:noctalia-dev/noctalia/v5.6.0"
