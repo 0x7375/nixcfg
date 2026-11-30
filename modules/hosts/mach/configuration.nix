@@ -72,7 +72,11 @@
           "linearmouse"
           "tailscale-app"
         ];
-        onActivation.cleanup = "zap";
+        onActivation = {
+          cleanup = "zap";
+          autoUpdate = true;
+          upgrade = true;
+        };
       };
 
       packages = with pkgs; [
