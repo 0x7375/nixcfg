@@ -1,4 +1,7 @@
 {
+  "$declared": {
+    "nd": "git+https://codeberg.org/0x7E/nd"
+  },
   "apple-silicon": {
     "type": "github",
     "owner": "nix-community",
@@ -107,9 +110,9 @@
     "type": "git",
     "url": "https://codeberg.org/0x7E/nd",
     "ref": "HEAD",
-    "rev": "5dbf0b2b95dbfa05a8757eb0b7d9281f6bd99705",
-    "narHash": "sha256-m3y0qdQHO5Wu1FzvMpbNWyyNiPcU6cKg3ntMraYsEDE=",
-    "lastModified": 1795918399
+    "rev": "9f5cb4d5c723745b173e8d3597345c1e3b5e994a",
+    "narHash": "sha256-EC3RvUHrnk/AEvbwxYHWPZe83lzNuDSyKD+iG/exFvU=",
+    "lastModified": 1796059922
   },
   "neovim": {
     "type": "github",
