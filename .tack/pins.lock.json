@@ -2,6 +2,7 @@
   "$declared": {
     "helium": "github:amaanq/helium-flake",
     "multiverse": "github:fzakaria/nixpkgs-multiverse",
+    "miv": "git+https://codeberg.org/0x7E/miv",
     "nd": "git+https://codeberg.org/0x7E/nd",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "zen-browser": "github:youwen5/zen-browser-flake"
@@ -91,9 +92,9 @@
     "type": "git",
     "url": "https://codeberg.org/0x7E/miv",
     "ref": "HEAD",
-    "rev": "56eecf335d9193b5f445fe4f70b8f633984fc81f",
-    "narHash": "sha256-gwsF54Lzw+lW/lkm2WSB6L8UOYHSA6DHO2rBoycUsRg=",
-    "lastModified": 1795134930
+    "rev": "1130148e185f8de06e2b092548f0d7bb35cb36ad",
+    "narHash": "sha256-Hiw5MbzkhIs7tLyLq6iLGXeNcC0geDrugaBYcoLEPvg=",
+    "lastModified": 1796085933
   },
   "mnw": {
     "type": "github",
