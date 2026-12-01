@@ -1,7 +1,10 @@
 {
   "$declared": {
+    "helium": "github:amaanq/helium-flake",
+    "multiverse": "github:fzakaria/nixpkgs-multiverse",
     "nd": "git+https://codeberg.org/0x7E/nd",
-    "nix-homebrew": "github:zhaofengli/nix-homebrew"
+    "nix-homebrew": "github:zhaofengli/nix-homebrew",
+    "zen-browser": "github:youwen5/zen-browser-flake"
   },
   "apple-silicon": {
     "type": "github",
@@ -55,9 +58,10 @@
     "type": "github",
     "owner": "amaanq",
     "repo": "helium-flake",
-    "rev": "8f978b543fe1863c84c543d379c543b21eacbb0e",
-    "narHash": "sha256-Qwy97hBOaFd1Om3X3vEJ73rYO1vb9hJk6Zbt4GJqH5o=",
-    "lastModified": 1795732087
+    "rev": "dbc323405ff318f78dbd2e7a009a89c490cbe3db",
+    "narHash": "sha256-SRVGfYd3Se6QEEha93ksLsec7mRmhQxwLZxnTcrwUYE=",
+    "lastModified": 1796054677,
+    "public": true
   },
   "hjem": {
     "type": "github",
@@ -232,8 +236,9 @@
     "type": "github",
     "owner": "youwen5",
     "repo": "zen-browser-flake",
-    "rev": "dda00955fd67d2ff9975eafc78fef5f1e41c3b44",
-    "narHash": "sha256-JUkgT0FFtwFTNjn+bA9AljIUNHnBm09XBMEy1Sb4Zvo=",
-    "lastModified": 1795091293
+    "rev": "d977f6f84ea96047a42ec6d9371725b401dfe856",
+    "narHash": "sha256-6UScNUdrmCbWPHxJwKEn1/WqkbwHlRTWxAjHaEs4EnY=",
+    "lastModified": 1796050398,
+    "public": true
   }
 }
