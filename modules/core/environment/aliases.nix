@@ -127,85 +127,6 @@
               ${getExe' pkgs.poppler-utils "pdftocairo"} -pdf "$1" "''${1%.pdf}-fixed.pdf"
           }
 
-          dotr() {
-            ${cdDotfiles
-              # bash
-              ''
-                echo -n "Discard changes? [y/N]"
-                read -s -r -k 1 answer
-
-                [[ $answer == "y" ]] && {
-                  ${git} restore .
-                }
-              ''
-            }
-          }
-
-          dota() {
-            ${cdDotfiles
-              # bash
-              ''
-                ${git} add .;
-                changes=$(${git} diff --cached --name-status | awk '{
-                  if ($1 ~ /^R[0-9]*/) {
-                    # For renames, print both old and new filenames
-                    print "Rename " $2 " -> " $3
-                  } else {
-                    print $1 " " $2
-                  }
-                }' | sed 's/^A /Add /; s/^M /Update /; s/^D /Delete /');
-
-                if [[ -z "$changes" ]]; then
-                  echo -e "  No changes to commit"
-                else
-                  ${git} commit -m "$(printf "%s\n" "$changes")";
-                fi
-
-                ${git} pull --rebase;
-
-                echo -en "  Push changes? [y/N]"
-                read -s -r -k 1 answer
-
-                [[ $answer == "y" ]] && {
-                  ${git} push
-                }
-              ''
-            }
-          }
-
-          dotu() {
-            ${cdDotfiles ''
-              if ! ${git} pull --rebase --autostash; then
-                if ${git} diff --name-only --diff-filter=U | grep -q "flake.lock"; then
-                  local_time=$(${git} log -1 --format=%ct HEAD -- flake.lock 2>/dev/null || echo 0)
-                  remote_time=$(${git} log -1 --format=%ct REBASE_HEAD -- flake.lock 2>/dev/null || echo 0)
-                  
-                  if [[ $remote_time -gt $local_time ]]; then
-                    ${git} checkout REBASE_HEAD -- flake.lock
-                  else
-                    ${git} checkout HEAD -- flake.lock
-                  fi
-                  
-                  ${git} add flake.lock
-                  ${git} rebase --continue
-                fi
-              fi
-            ''}
-          }
-
-          dotf() {
-            ${cdDotfiles
-              # bash
-              ''
-                ${git} add -N .
-                {
-                  ${git} diff --color=always
-                  ${git} diff --cached --color=always
-                } | less -R
-              ''
-            }
-          }
-
           bump-nvim() {
             ${cdDotfiles
               # bash
@@ -226,51 +147,6 @@
                 ${git} commit --only -m "chore: update miv" -- .tack/pins.lock.json
               ''
             }
-          }
-
-          vpn() {
-            if [[ $# -eq 0 ]]; then
-              echo "Usage: vpn <start|stop|restart|show|list> [interface(s)]"
-              return 1
-            fi
-
-            action="$1"
-            shift
-
-            local is_darwin=0
-            [[ $(uname) == "Darwin" ]] && is_darwin=1
-
-            case "$action" in
-              start|stop|restart)
-                if [[ $# -eq 0 ]]; then
-                  echo "No interfaces specified. Please provide at least one interface."
-                  return 1
-                fi
-                for iface in "$@"; do
-                  if (( is_darwin )); then
-                    [[ "$action" =~ (stop|restart) ]] && sudo wg-quick down "$iface"
-                    [[ "$action" =~ (start|restart) ]] && sudo wg-quick up "$iface"
-                  else
-                    sudo systemctl "$action" "wg-quick-$iface"
-                  fi
-                done
-                ;;
-              show)
-                  sudo wg show "$@"
-                ;;
-              list)
-                echo -n "Available WireGuard interfaces: "
-                if (( is_darwin )); then
-                  find /etc/wireguard -name "*.conf" 2>/dev/null | sed 's|.*/||; s|\.conf$||'
-                else
-                  systemctl list-unit-files 'wg-quick-*.service' | grep -v "static\|alias" | grep "wg-quick-" | awk '{print $1}' | sed 's/wg-quick-\(.*\).service/\1/' | tr '\n' ' ' | sed 's/ $/\n/'
-                fi
-                ;;
-              *)
-                echo "Invalid action. Use 'start', 'stop', 'restart', 'list' or 'show'."
-                return 1
-                ;;
-            esac
           }
 
           nix() {
