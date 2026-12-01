@@ -77,6 +77,11 @@
                     ];
                     priority = 10;
                   }
+                  {
+                    name = "SEEDCORE";
+                    hosts = [ "seedcore.net" ];
+                    priority = 10;
+                  }
                 ];
               };
             in
