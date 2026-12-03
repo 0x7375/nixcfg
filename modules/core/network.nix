@@ -113,13 +113,16 @@
 
       services.resolved = {
         enable = true;
-        settings = {
-          Resolve = {
-            DNSOverTLS = "true";
-            DNSSEC = "true";
-            Domains = [ "~." ];
-            FallbackDNS = [ ];
-          };
+        settings.Resolve = {
+          DNSOverTLS = "true";
+          DNSSEC = "true";
+          Domains = [ "~." ];
+          FallbackDNS = [ ];
+        };
+        dnsDelegates.fdn.Delegate = {
+          DNS = "80.67.169.12#ns0.fdn.fr 80.67.169.40#ns1.fdn.fr";
+          Domains = "~niconas.fr";
+          DefaultRoute = false;
         };
       };
 
