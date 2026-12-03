@@ -265,7 +265,9 @@
           '';
 
           "router.${domain}" = mkHost ''
-            reverse_proxy http://${config.me.networkIps.gateway}
+            reverse_proxy http://${config.me.networkIps.gateway} {
+              header_up Host ${config.me.networkIps.gateway}
+            }
           '';
         }
         // lib.mapAttrs' (
