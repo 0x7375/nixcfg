@@ -1,4 +1,4 @@
-{ self, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.desktop =
     {
@@ -16,8 +16,19 @@
 
       persistUser.directories = [ ".config/kdeconnect" ];
 
+      nixpkgs.overlays = [
+        (final: prev: {
+          luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace meson.build \
+                --replace-fail "version: '>=1.49'" "version: '>=1.48'"
+            '';
+          });
+        })
+      ];
+
       packages = with pkgs; [
-        nemo
+        luciole
         ntfs3g
         exfat
         xarchiver

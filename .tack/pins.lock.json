@@ -1,6 +1,7 @@
 {
   "$declared": {
     "helium": "github:amaanq/helium-flake",
+    "luciole": "github:noctalia-dev/luciole/v1.0.0",
     "miv": "git+https://codeberg.org/0x7E/miv",
     "multiverse": "github:fzakaria/nixpkgs-multiverse",
     "nd": "git+https://codeberg.org/0x7E/nd",
@@ -79,6 +80,15 @@
     "rev": "5324c18639219a331409af5097ca630498278345",
     "narHash": "sha256-wBlIuAUKFO1+C7ZCho0p2z1Dpc4szo9MSfbbAs6rCSQ=",
     "lastModified": 1783358693
+  },
+  "luciole": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "luciole",
+    "rev": "785dcadc9e39d3f1b8aaad7866c1285a4be66460",
+    "narHash": "sha256-RG+wFLJzWI58MYYsb4v0D716NYIXMO8vHc/CYX0OqV0=",
+    "lastModified": 1796336507,
+    "public": true
   },
   "mango": {
     "type": "github",
