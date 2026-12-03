@@ -93,7 +93,11 @@
         mkHost ''
           route {
             ${lib.optionalString (path != "") ''
-              redir / /${path} 302
+              @root {
+                path /
+                query ""
+              }
+              redir @root /${path} 302
             ''}
 
             ${lib.optionalString sso "import sso"}
