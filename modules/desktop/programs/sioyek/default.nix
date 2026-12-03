@@ -45,6 +45,13 @@
         (pkgs.sioyek.overrideAttrs (old: {
           version = "2.0.0-unstable-2026-11-04";
 
+          # newer Sioyek revisions expect default configuration files in share/
+          postInstall =
+            old.postInstall
+            + pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+              mv "$out/etc/"{keys,prefs}.config "$out/share/"
+            '';
+
           src = pkgs.fetchFromGitHub {
             owner = "ahrm";
             repo = "sioyek";
