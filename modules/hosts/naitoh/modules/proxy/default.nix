@@ -154,6 +154,7 @@
               <div class="badge-banner">
                 <img src="./img/gnu-linux.gif">
                 <img src="./img/neovim.gif">
+                <img src="./img/nixos.png">
                 <img src="./img/jellyfin.gif">
                 <img src="./img/bitwarden.gif">
                 <img src="./img/grapheneos.gif">
