@@ -9,6 +9,22 @@
 
       packages = [ pkgs.adw-bluetooth ];
 
+      programs.librepods.enable = true;
+      users.users.ayko.extraGroups = [ "librepods" ];
+
+      systemd.user.services.librepods = {
+        description = "LibrePods";
+
+        wantedBy = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+
+        serviceConfig = {
+          ExecStart = "/run/wrappers/bin/librepods --hide";
+          Restart = "on-failure";
+          RestartSec = 3;
+        };
+      };
+
       hardware.bluetooth = {
         enable = true;
         settings = {
