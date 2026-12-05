@@ -20,7 +20,8 @@
               scaling = 1.8;
               tags = [ "5" ];
               position = {
-                x = 0;
+                # vertically centered to external monitor
+                x = 249;
                 y = 1080;
               };
             };
