@@ -190,6 +190,7 @@
               };
               wifi = {
                 ssid = "$SSID_HOME";
+                band = "a";
               };
               wifi-security = {
                 key-mgmt = "wpa-psk";
