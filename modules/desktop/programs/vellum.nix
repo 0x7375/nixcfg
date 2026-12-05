@@ -5,15 +5,12 @@
       lib,
       ...
     }:
-    let
-      vellum = lib.getExe config.services.vellum.package;
-    in
     {
       services.vellum = {
         enable = true;
         settings.annotations_visible = false;
       };
 
-      me.desktop.bindings."Mod+o" = "${vellum} toggle";
+      me.desktop.bindings."Mod+o" = "${lib.getExe config.services.vellum.package} toggle";
     };
 }

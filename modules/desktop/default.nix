@@ -87,7 +87,7 @@
 
           open = mkOption {
             type = lib.types.str;
-            default = if pkgs.stdenv.isDarwin then "open" else lib.getExe' pkgs.xdg-utils "xdg-open";
+            default = if pkgs.stdenv.hostPlatform.isDarwin then "open" else lib.getExe' pkgs.xdg-utils "xdg-open";
           };
 
           copy =
@@ -96,7 +96,7 @@
             in
             mkOption {
               type = lib.types.str;
-              default = if pkgs.stdenv.isDarwin then "pbcopy" else getExe' pkgs.wl-clipboard "wl-copy";
+              default = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else getExe' pkgs.wl-clipboard "wl-copy";
             };
 
           terminal = {

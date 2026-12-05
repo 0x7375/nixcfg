@@ -10,7 +10,7 @@
       ...
     }:
     let
-      inherit (pkgs.stdenv) isLinux;
+      inherit (pkgs.stdenv.hostPlatform) isLinux;
       previewer = lib.getExe (import ./_previewer.nix { inherit isLinux pkgs; });
     in
     {

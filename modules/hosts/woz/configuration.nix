@@ -42,6 +42,9 @@
           ${lib.getExe mv.versions.tuxvdmtool."0.2.0-unstable-2026-03-15"} disconnect || true
         '';
 
+      unfree-packages = [ "displaylink" ];
+      services.xserver.videoDrivers = [ "displaylink" ];
+
       system.stateVersion = "25.11";
     };
 }

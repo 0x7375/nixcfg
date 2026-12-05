@@ -1,8 +1,8 @@
 [shorturls]
 gh = "github:{path}"
 cb = "git+https://codeberg.org/{path}"
-codeberg = "git+ssh://git@codeberg.org/{path}"                # private repos
-nixpkgs = "https://channels.nixos.org/{path}/nixexprs.tar.xz"
+codeberg = "git+ssh://git@codeberg.org/{path}"                 # private repos
+nixpkgs = "https://channels.nixos.org/{path}/nixexprs.tar.zst"
 
 [all_follow]
 nixpkgs = ["nixpkgs", "nixpkgs-lib"]
@@ -13,10 +13,7 @@ flake-compat = "flake-compat"
 
 # nixpkgs
 [inputs.nixpkgs]
-url = "gh:nixos/nixpkgs/nixos-26.05"
-
-[inputs.nixpkgs-darwin]
-url = "gh:nixos/nixpkgs/nixpkgs-26.05-darwin"
+url = "nixpkgs:nixpkgs-26.11"
 
 [inputs.multiverse]
 url = "gh:fzakaria/nixpkgs-multiverse"
@@ -37,8 +34,7 @@ url = "gh:kiriwalawren/nixflix"
 
 # darwin
 [inputs.nix-darwin]
-url = "gh:nix-darwin/nix-darwin/nix-darwin-26.05"
-follows = { nixpkgs = "nixpkgs-darwin" }
+url = "gh:nix-darwin/nix-darwin/nix-darwin-26.11"
 
 [inputs.nix-homebrew]
 url = "gh:zhaofengli/nix-homebrew"
@@ -50,7 +46,6 @@ url = "gh:zhaofengli/nix-homebrew"
 # asahi
 [inputs.apple-silicon]
 url = "gh:nix-community/nixos-apple-silicon"
-exclude_follow = ["nixpkgs"]
 
 [inputs.asahi-firmware]
 url = "codeberg:0x7E/asahi-firmware"

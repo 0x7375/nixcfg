@@ -45,8 +45,6 @@
 
           systemd.settings.Manager.RebootWatchdogSec = "10s";
 
-          boot.initrd.systemd.enable = true;
-
           boot.loader.limine = {
             enable = true;
             enableEditor = false;
@@ -82,7 +80,6 @@
           ];
 
           boot.consoleLogLevel = lib.mkForce 0; # forcing because disko sets this
-          boot.initrd.verbose = false;
         })
         (lib.mkIf config.me.boot.debug.enable {
           boot.plymouth.enable = lib.mkForce false;

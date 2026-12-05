@@ -225,7 +225,7 @@
             }
 
             function get_prompt_symbol() {
-                if [[ $SHLVL -gt ${if pkgs.stdenv.isLinux then "1" else "2"} || -n ''${DIRENV_LOADED-} ]]; then
+                if [[ $SHLVL -gt ${if pkgs.stdenv.hostPlatform.isLinux then "1" else "2"} || -n ''${DIRENV_LOADED-} ]]; then
                     echo " ::"
                 elif [[ $USER = "root" ]]; then
                     echo " #"
@@ -421,7 +421,7 @@
     {
       hj.xdg.config.files."zsh/longcmd-notify.zsh".text =
         let
-          activeWindow = lib.optionalString pkgs.stdenv.isLinux "${getExe' pkgs.mango "mmsg"} get all-monitors | jq -r '.monitors[] | select(.active == true) | .active_client.title'";
+          activeWindow = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${getExe' pkgs.mango "mmsg"} get all-monitors | jq -r '.monitors[] | select(.active == true) | .active_client.title'";
         in
         # zsh
         ''

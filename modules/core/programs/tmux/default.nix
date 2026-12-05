@@ -140,7 +140,7 @@
             unbind t
 
             bind k run-shell "tmux popup -E ${getExe pkgs.my.tmux-sessionizer} || true"
-            bind M new-window "man -k . | ${getExe pkgs.fzf} --reverse --padding 1 | ${getExe pkgs.gawk} '{print $1}' ${lib.optionalString pkgs.stdenv.isDarwin "| tr -d '()0-9' "}| xargs man"
+            bind M new-window "man -k . | ${getExe pkgs.fzf} --reverse --padding 1 | ${getExe pkgs.gawk} '{print $1}' ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "| tr -d '()0-9' "}| xargs man"
 
             # scroll only line per step (foot will send multiple scroll input per mouse wheel step)
             bind -T copy-mode WheelUpPane send-keys -X -N 1 scroll-up

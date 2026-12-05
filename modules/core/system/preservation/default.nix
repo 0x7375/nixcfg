@@ -130,7 +130,6 @@
 
       # https://notashelf.dev/posts/impermanence
       boot.initrd.systemd = {
-        enable = true;
         services.rollback =
           let
             toSystemdDevice =

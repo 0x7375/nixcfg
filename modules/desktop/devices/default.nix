@@ -31,7 +31,7 @@
 
         hardware.keyboard.qmk.enable = true;
       }
-      (lib.mkIf (!pkgs.stdenv.isAarch64) {
+      (lib.mkIf (!pkgs.stdenv.hostPlatform.isAarch64) {
         packages = with pkgs; [ vial ];
         services.udev.packages = with pkgs; [ vial ];
       })

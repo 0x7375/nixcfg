@@ -17,7 +17,7 @@
       '';
 
       # kernels are cross built from my desktop
-      crossPkgs = import inputs.apple-silicon.inputs.nixpkgs {
+      crossPkgs = import inputs.nixpkgs {
         localSystem = "x86_64-linux";
         crossSystem = "aarch64-linux";
         overlays = [
@@ -75,8 +75,24 @@
 
       boot.kernelPackages = lib.mkForce (
         (pkgs.linuxPackagesFor linuxAsahi).extend (
-          _: _: {
+          final: prev: {
             inherit (pkgs.linuxPackages) cpupower;
+
+            evdi = prev.evdi.overrideAttrs (old: {
+              nativeBuildInputs = old.nativeBuildInputs ++ [
+                crossPkgs.buildPackages.pkg-config
+              ];
+
+              buildInputs = [
+                linuxAsahi
+                pkgs.libdrm
+              ];
+
+              # Python bindings are not installed by nixpkgs.
+              postBuild = ''
+                make library PKG_CONFIG="$PKG_CONFIG"
+              '';
+            });
           }
         )
       );

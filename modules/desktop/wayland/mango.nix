@@ -68,10 +68,7 @@
       config = {
         nixpkgs.overlays = [
           (final: prev: {
-            mango = inputs.mango.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-              patches = [ ./fix_monocle_cross_monitor_focus.patch ];
-            });
-
+            mango = inputs.mango.packages.${pkgs.stdenv.hostPlatform.system}.default;
             xdg-desktop-portal-wlr = mv.versions.xdg-desktop-portal-wlr."0.8.5";
           })
         ];
