@@ -29,7 +29,10 @@
         };
         laptop = {
           primary = "eDP-1";
-          monitors.eDP-1.tags = all;
+          monitors.eDP-1 = {
+            tags = all;
+            scaling = 1.8;
+          };
         };
       };
     };
