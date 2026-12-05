@@ -62,7 +62,6 @@
               in
               {
                 font = "${family}:pixelsize=${toString size}";
-                # restore 0xproto original vertical metrics
                 horizontal-letter-offset = 0;
                 vertical-letter-offset = 0;
                 pad = "20x20 center";

@@ -258,6 +258,7 @@
           mv.latest.bitwarden-cli
           wtype
           my.fido2
+          wlr-randr
         ];
 
         sops.secrets.calendar_default_pw.owner = config.me.user;
@@ -267,6 +268,7 @@
           "noctalia/plugins/mango-layout".source = ./plugins/mango_layout;
           "noctalia/plugins/ask-password".source = ./plugins/ask_password;
           "noctalia/plugins/bitwarden".source = ./plugins/bitwarden;
+          "noctalia/plugins/displays".source = ./plugins/displays;
           "noctalia/plugins/tailnet".source = ./plugins/tailnet;
           "noctalia/plugins/usb-manager".source = ./plugins/usb-manager;
         };
@@ -307,6 +309,7 @@
                     "tray"
                     "tailnet"
                     "notifications"
+                    "displays"
                     "brightness"
                     "volume"
                     "battery"
@@ -559,12 +562,14 @@
                   occupied_color = "outline_variant";
                 };
                 mango-layout.type = "me/mango-layout:mango-layout";
+                displays.type = "me/displays:bar";
               };
 
               plugins.enabled = [
                 "me/mango-layout"
                 "me/ask-password"
                 "me/bitwarden"
+                "me/displays"
                 "nightwatch75/file-search"
                 "omerfuyar/process-manager"
                 "rylos/tailnet"
