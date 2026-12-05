@@ -9,7 +9,7 @@
     "hjem": "github:feel-co/hjem",
     "karabiner-ts": "git+https://codeberg.org/0x7E/karabiner-ts",
     "luciole": "github:noctalia-dev/luciole/v1.0.0",
-    "mango": "github:mangowm/mango/15e7d367077a2d1a72c88da761ab183228680823",
+    "mango": "github:mangowm/mango/0.19.10",
     "miv": "git+https://codeberg.org/0x7E/miv",
     "mnw": "github:Gerg-L/mnw",
     "multiverse": "github:fzakaria/nixpkgs-multiverse",
@@ -118,9 +118,9 @@
     "type": "github",
     "owner": "mangowm",
     "repo": "mango",
-    "rev": "15e7d367077a2d1a72c88da761ab183228680823",
-    "narHash": "sha256-HWIy+zrCRCFiSNwclGIMOHgLdbaz1hn3kVeIORr9viw=",
-    "lastModified": 1794098080,
+    "rev": "7207078161e63b3c8d626a6d16ff8fa9fb6a178a",
+    "narHash": "sha256-Uk7jp36h36A8taQP/JBKRmSCKubO/ToYlY0ei037OzM=",
+    "lastModified": 1796439265,
     "public": true
   },
   "miv": {

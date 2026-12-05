@@ -101,7 +101,10 @@
             set -g status-style bg=default
             set -g message-style fg=terminal
 
-            set -g popup-border-style fg=black
+            set -s theme terminal
+            set -g popup-style 'fg=default,bg=default'
+            set -g popup-border-style 'fg=black,bg=default'
+            set -g tree-mode-border-style 'fg=default,bg=terminal'
 
             set -g window-status-current-style fg=red
             set -g window-status-style fg=brightblack

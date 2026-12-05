@@ -14,6 +14,7 @@
             {
               family,
               size,
+              lineHeight ? null,
               package,
             }:
             {
@@ -22,9 +23,16 @@
                 default = family;
               };
 
+              lineHeight = mkOption {
+                type = types.nullOr types.int;
+                default = lineHeight;
+                description = "Line height in pixel";
+              };
+
               size = mkOption {
                 type = types.int;
                 default = size;
+                description = "Font size in pixel";
               };
 
               package = mkOption {
@@ -42,7 +50,9 @@
 
           terminal.font = mkFontOption {
             family = "0xproto Nerd Font";
-            size = 18;
+            size = 24;
+            # restore 0xproto original vertical metrics
+            lineHeight = 29;
             package = pkgs.nerd-fonts._0xproto;
           };
         };

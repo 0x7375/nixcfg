@@ -7,9 +7,9 @@
     {
       me.desktop.profiles = {
         dual = {
-          primary = "HDMI-A-1";
+          primary = "DVI-I-1";
           monitors = {
-            HDMI-A-1 = {
+            DVI-I-1 = {
               tags = lib.remove "5" all;
               position = {
                 x = 0;
@@ -17,6 +17,7 @@
               };
             };
             eDP-1 = {
+              scaling = 1.8;
               tags = [ "5" ];
               position = {
                 x = 0;

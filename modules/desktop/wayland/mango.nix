@@ -50,7 +50,7 @@
                     inherit (output.position) x y;
                   in
                   [
-                    "monitor_rule = name:${monitor},scale:${toString cfg.scaling},x:${toString x},y:${toString y}\n"
+                    "monitor_rule = name:${monitor},scale:${toString output.scaling},x:${toString x},y:${toString y}\n"
                   ]
                   ++ map (tag: ''
                     bind = SUPER,${tag},viewcrossmon,${tag},${monitor}
@@ -82,7 +82,7 @@
                 export XDG_SESSION_TYPE=wayland
                 export XDG_SESSION_DESKTOP=mango
                 export XDG_CURRENT_DESKTOP=mango
-                exec mango
+                exec systemd-cat -t mango mango
               }
             '';
 
@@ -315,7 +315,7 @@
     tinted.files.".config/mango/config.conf".static = {
       trackpad_scroll_factor = 0.3;
       switchbind = [
-        "fold,spawn,noctalia msg session lock-and-suspend"
+        "lid_on,spawn,noctalia msg session lock-and-suspend"
       ];
       gesturebind = [
         "none,up,3,togglefullscreen"

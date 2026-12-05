@@ -15,7 +15,7 @@
         font
         ;
 
-      fontNameAndSize = font.family + " 11";
+      fontNameAndSize = font.family + " ${toString font.size}";
 
       cssContent =
         {

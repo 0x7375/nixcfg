@@ -5,7 +5,7 @@
 }:
 
 let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   inherit (pkgs) lib;
 
   isDesktop = !isDarwin && (config.me ? desktop);

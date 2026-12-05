@@ -15,10 +15,7 @@
 
       me = {
         boot.encryption.enable = true;
-        desktop = {
-          scaling = 1.8;
-          barFontSize = 11;
-        };
+        desktop.barFontSize = 11;
       };
 
       services.titdb = {

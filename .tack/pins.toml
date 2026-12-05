@@ -98,7 +98,7 @@ url = "gh:4evy/nixcord"
 url = "gh:nix-community/neovim-nightly-overlay"
 
 [inputs.mango]
-url = "gh:mangowm/mango/15e7d367077a2d1a72c88da761ab183228680823"
+url = "gh:mangowm/mango/0.19.10"
 follows = { scenefx = "scenefx" }
 # explicitely defined to prevent infinite recursion
 [inputs.scenefx]

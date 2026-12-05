@@ -58,15 +58,19 @@
           {
             main =
               let
-                inherit (config.me.desktop.terminal.font) family size;
+                inherit (config.me.desktop.terminal.font) family size lineHeight;
               in
               {
-                font = "${family}:size=${toString size}";
+                font = "${family}:pixelsize=${toString size}";
+                # restore 0xproto original vertical metrics
                 horizontal-letter-offset = 0;
                 vertical-letter-offset = 0;
                 pad = "20x20 center";
                 selection-target = "clipboard";
                 dpi-aware = "no";
+              }
+              // lib.optionalAttrs (lineHeight != null) {
+                line-height = "${toString lineHeight}px";
               };
 
             bell = {

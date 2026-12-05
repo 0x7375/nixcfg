@@ -26,6 +26,11 @@
                   type = lib.types.attrsOf (
                     lib.types.submodule {
                       options = {
+                        scaling = lib.mkOption {
+                          type = lib.types.float;
+                          default = 1.0;
+                          description = "Monitor scaling factor";
+                        };
                         tags = lib.mkOption {
                           type = lib.types.listOf lib.types.str;
                           default = [ ];
@@ -63,7 +68,7 @@
                 lib.mapAttrsToList (monitor: output: ''
                   output ${monitor} enable${
                     lib.optionalString (cfg.modes ? ${monitor}) " mode ${cfg.modes.${monitor}}"
-                  } position ${toString output.position.x},${toString output.position.y}
+                  } scale ${toString output.scaling} position ${toString output.position.x},${toString output.position.y}
                 '') profile.monitors
               )}
                 exec ${lib.getExe cfg.monitorScript} ${name}
