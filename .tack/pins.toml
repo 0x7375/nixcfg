@@ -5,7 +5,7 @@ codeberg = "git+ssh://git@codeberg.org/{path}"                 # private repos
 nixpkgs = "https://channels.nixos.org/{path}/nixexprs.tar.zst"
 
 [all_follow]
-nixpkgs = ["nixpkgs", "nixpkgs-lib"]
+nixpkgs = ["nixpkgs", "nixpkgs-lib", "nixpkgs-ci"]
 nixpkgs-nixcord = "nixpkgs"
 nix-darwin = "nix-darwin"
 flake-parts = "flake-parts"
@@ -93,6 +93,7 @@ url = "cb:0x7E/karabiner-ts"
 
 [inputs.nixcord]
 url = "gh:4evy/nixcord"
+follows = { nixpkgs-packages = "nixpkgs" }
 
 [inputs.neovim]
 url = "gh:nix-community/neovim-nightly-overlay"

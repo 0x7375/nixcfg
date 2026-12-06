@@ -20,7 +20,7 @@
     "nix-index-database": "github:nix-community/nix-index-database",
     "nixcord": "github:4evy/nixcord",
     "nixflix": "github:kiriwalawren/nixflix",
-    "nixpkgs": "github:nixos/nixpkgs/nixpkgs-26.11",
+    "nixpkgs": "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst",
     "noctalia": "github:noctalia-dev/noctalia/v5.6.0",
     "preservation": "github:nix-community/preservation",
     "scenefx": "github:wlrfx/scenefx/37ccd723bef49e6891156ffafce8f549f01446cc",
@@ -127,9 +127,9 @@
     "type": "git",
     "url": "https://codeberg.org/0x7E/miv",
     "ref": "HEAD",
-    "rev": "1130148e185f8de06e2b092548f0d7bb35cb36ad",
-    "narHash": "sha256-Hiw5MbzkhIs7tLyLq6iLGXeNcC0geDrugaBYcoLEPvg=",
-    "lastModified": 1796085933
+    "rev": "c1e9f4d02279ff4f41f47784603251e73236da73",
+    "narHash": "sha256-an6Yo3qo7kJmR+R1OwycSVgywkYsr16IaN53CzpYjzw=",
+    "lastModified": 1796516208
   },
   "mnw": {
     "type": "github",
@@ -161,9 +161,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "neovim-nightly-overlay",
-    "rev": "e57df9d8530427896d5425389671dc58fb4fc242",
-    "narHash": "sha256-naqS2D78OFWcrsR3a9lg1LDRdpea5w5x2gQaHa4b2Rw=",
-    "lastModified": 1796428957,
+    "rev": "180ffbf58147118b4dd206b53ad9f0fbb1f1cc8d",
+    "narHash": "sha256-hxB9N/UBeK9MpvYa/WLI2yem4Iuk5m6Pcn9nc2HN+Ys=",
+    "lastModified": 1796515271,
     "public": true
   },
   "nix-darwin": {
@@ -197,9 +197,9 @@
     "type": "github",
     "owner": "4evy",
     "repo": "nixcord",
-    "rev": "0401231946b0e284ee19fb0013152252c8108868",
-    "narHash": "sha256-EtXkAnRCcYXUhTxjvIod8o0hXHF+LkkzB1w7GK5eGbg=",
-    "lastModified": 1796468268,
+    "rev": "884d722970f198a6ba6b2ea4b964093ac6170ea4",
+    "narHash": "sha256-bHUQgJr/um9o1QmATjBYJE1htHHzHSOt4+7x3Pbjba0=",
+    "lastModified": 1796497664,
     "public": true
   },
   "nixflix": {
@@ -212,13 +212,11 @@
     "public": true
   },
   "nixpkgs": {
-    "type": "github",
-    "owner": "nixos",
-    "repo": "nixpkgs",
+    "type": "tarball",
+    "url": "https://releases.nixos.org/nixpkgs/26.11/nixpkgs-26.11pre1130556.a9fa3df91879/nixexprs.tar.zst?lastModified=1796345782&rev=a9fa3df918792cfe4c63b20626d8ce511b9328b5",
     "rev": "a9fa3df918792cfe4c63b20626d8ce511b9328b5",
-    "narHash": "sha256-5i7N3X8lGH6dNkBhJRWG6WWgQAtieWB7uSVisUzNGoc=",
-    "lastModified": 1796345782,
-    "public": true
+    "narHash": "sha256-5RCZlbjoK8oUQgaTdc1FZdjNvvrT9RgpVYkoboAKxk8=",
+    "lastModified": 1796345782
   },
   "noctalia": {
     "type": "github",

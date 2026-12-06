@@ -13,6 +13,7 @@
         "multiverse"
         "helium"
         "zen-browser"
+        "miv"
       ];
     in
     {
