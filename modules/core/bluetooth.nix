@@ -1,7 +1,8 @@
 {
-  flake.modules.nixos.core =
+  flake.modules.nixos.desktop =
     {
       pkgs,
+      config,
       ...
     }:
     {
@@ -10,7 +11,7 @@
       packages = [ pkgs.adw-bluetooth ];
 
       programs.librepods.enable = true;
-      users.users.ayko.extraGroups = [ "librepods" ];
+      users.users.${config.me.user}.extraGroups = [ "librepods" ];
 
       systemd.user.services.librepods = {
         description = "LibrePods";
