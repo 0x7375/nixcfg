@@ -37,9 +37,6 @@
                   "NIXROOT"
                 ];
                 subvolumes = self.lib.mkBtrfsSubvolumes {
-                  inherit lib;
-                  home = true;
-                  swap = true;
                   swapSize = "16G";
                 };
               };

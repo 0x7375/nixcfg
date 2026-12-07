@@ -7,9 +7,6 @@
       ];
     in
     {
-      lib,
-      home ? true,
-      swap ? false,
       swapSize ? "8G",
     }:
     {
@@ -34,14 +31,10 @@
         mountpoint = "/snapshots";
         inherit mountOptions;
       };
-    }
-    // lib.optionalAttrs home {
       "@home" = {
         mountpoint = "/home";
         inherit mountOptions;
       };
-    }
-    // lib.optionalAttrs swap {
       "@swap" = {
         mountpoint = "/swap/swapfile";
         swap.swapfile.size = swapSize;
@@ -150,11 +143,29 @@
             requires = lib.optionals (!luks) [ systemdDevice ];
             before = [ "sysroot.mount" ];
             unitConfig.DefaultDependencies = "no";
-            serviceConfig.Type = "oneshot";
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+            };
             script = ''
               mkdir -p /mnt
 
               mount -t btrfs -o subvol=/ ${root.device} /mnt
+
+              mkdir -p /mnt/@snapshots/previous-boot
+              chmod 0700 /mnt/@snapshots/previous-boot
+
+              for subvol in @root @home; do
+                [ -d "/mnt/$subvol" ] || continue
+
+                previous="/mnt/@snapshots/previous-boot/$subvol"
+
+                if [ -e "$previous" ]; then
+                  btrfs subvolume delete "$previous" || exit 1
+                fi
+
+                btrfs subvolume snapshot -r "/mnt/$subvol" "$previous" || exit 1
+              done
 
               btrfs subvolume list -o /mnt/@root |
                 cut -f9 -d' ' |
