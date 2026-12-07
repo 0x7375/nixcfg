@@ -32,7 +32,6 @@
             repos=$(curl -s "''${remote_url}/api/v1/users/$user/repos" | jq -r '.[].clone_url')
 
             private=(
-              nix-secrets
               csp-graphes
               web-mvcr
               battle-arena
