@@ -146,6 +146,7 @@
 
               # command did not fail, is not empty, does not start with space, is not a single word
               if (( rc == 0 || rc == 130 || rc == 3 || rc == 4 || rc == 139 )) \
+                && [[ -z $NO_HISTORY ]] \
                 && [[ -n $_HISTLINE && $_HISTLINE != ' '* ]] \
                 && [[ ! $_HISTLINE =~ '^[a-zA-Z0-9_-]+$' ]]; then
                 history_append "$_HISTLINE"
@@ -225,7 +226,9 @@
             }
 
             function get_prompt_symbol() {
-                if [[ $SHLVL -gt ${if pkgs.stdenv.hostPlatform.isLinux then "1" else "2"} || -n ''${DIRENV_LOADED-} ]]; then
+                if [[ $SHLVL -gt ${
+                  if pkgs.stdenv.hostPlatform.isLinux then "1" else "2"
+                } || -n ''${DIRENV_LOADED-} ]]; then
                     echo " ::"
                 elif [[ $USER = "root" ]]; then
                     echo " #"
