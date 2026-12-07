@@ -24,7 +24,17 @@
           ''
             (require 'org-caldav)
 
-            (require 'org-agenda)
+            (advice-add
+             'org-caldav-url-retrieve-synchronously
+             :filter-args
+             (lambda (args)
+               (list (nth 0 args)
+                     (nth 1 args)
+                     (nth 2 args)
+                     (cons '("X-Remote-User" . "${radicaleUser}")
+                           (nth 3 args)))))
+
+                        (require 'org-agenda)
 
             ;; Work around org-caldav deleting entire subtrees when skipping
             ;; headings without timestamps. Preserve timestamped descendants.
@@ -53,8 +63,6 @@
                        (setq org-map-continue-from (point)))))))
               (org-caldav-debug-print 2 "Finished skipping"))
 
-            (require 'auth-source)
-
             (setq org-caldav-url
                   "http://127.0.0.1:${toString port}/${radicaleUser}")
             (setq org-caldav-calendar-id "d1672171-cb7c-4533-d8f2-0e5ca9ca4c69")
@@ -79,9 +87,6 @@
             (setq org-icalendar-use-scheduled
              '(todo-start event-if-not-todo event-if-todo-not-done))
 
-            (setq auth-sources
-                  '("${config.sops.templates.calendar_orgzly_auth.path}"))
-
             (setq make-backup-files nil)
           '';
 
@@ -103,16 +108,15 @@
       '';
     in
     {
-      sops.secrets.calendar_default_pw.owner = notesUser;
-      sops.templates.calendar_orgzly_auth = {
-        owner = notesUser;
-        mode = "0400";
-        content = ''
-          machine 127.0.0.1:${toString port} port http login ${radicaleUser} password ${config.sops.placeholder.calendar_default_pw}
-        '';
-      };
-
-      persist.directories = [ "/var/lib/org-caldav" ];
+      persist.directories = [
+        "/var/lib/org-caldav"
+        {
+          directory = "/var/lib/radicale";
+          user = config.services.radicale.user;
+          group = config.services.radicale.group;
+          mode = "0750";
+        }
+      ];
 
       me.hostSecrets.radicale_users.owner = config.services.caddy.user;
 
