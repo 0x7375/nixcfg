@@ -8,7 +8,7 @@
     {
       me.services.bazarr = {
         subdomain = "subtitles";
-        port = config.services.bazarr.listenPort;
+        inherit (config.services.bazarr.settings.general) port;
       };
 
       services.bazarr = {
@@ -30,19 +30,15 @@
 
             patches = [ ];
 
-            postPatch =
-              let
-                release = pkgs.fetchzip {
+            passthru = prev.passthru // {
+              frontend = "${
+                pkgs.fetchzip {
                   url = "https://github.com/morpheus65535/bazarr/releases/download/v${final.version}/bazarr.zip";
                   hash = "sha256-MwQrXbuBBWDjw69DnBafdOAoGxmmfG4ghVA8rP5bcRI=";
                   stripRoot = false;
-                };
-              in
-              (prev.postPatch or "")
-              + ''
-                mkdir -p frontend/build
-                cp -r ${release}/frontend/build/. frontend/build/
-              '';
+                }
+              }/frontend/build";
+            };
           }
         );
       };

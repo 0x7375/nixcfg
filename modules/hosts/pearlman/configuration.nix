@@ -54,10 +54,10 @@
 
       packages = with pkgs; [ ncdu ];
 
-      services.journald.extraConfig = ''
-        SystemMaxFileSize=40M
-        SystemMaxUse=200M
-      '';
+      services.journald.settings.Journal = {
+        SystemMaxFileSize = "40M";
+        SystemMaxUse = "200M";
+      };
 
       system.stateVersion = "25.11";
     };

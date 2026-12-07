@@ -37,10 +37,10 @@
         unixAuth = lib.mkForce true;
       });
 
-      services.journald.extraConfig = ''
-        SystemMaxFileSize=40M
-        SystemMaxUse=200M
-      '';
+      services.journald.settings.Journal = {
+        SystemMaxFileSize = "40M";
+        SystemMaxUse = "200M";
+      };
 
       environment.etc."systemd/journald@longterm.conf".text = ''
         [Journal]

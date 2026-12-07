@@ -11,8 +11,6 @@
         inherit (config.services.autobrr.settings) port;
       };
 
-      me.hostSecrets.autobrr_session.owner = config.services.qbittorrent.user;
-
       persist.directories = [
         {
           directory = "/var/lib/private/autobrr";
@@ -27,7 +25,6 @@
       services.autobrr = {
         enable = true;
         package = mv.latest.autobrr;
-        secretFile = config.sops.secrets.autobrr_session.path;
         settings = {
           host = "127.0.0.1";
           checkForUpdates = false;
