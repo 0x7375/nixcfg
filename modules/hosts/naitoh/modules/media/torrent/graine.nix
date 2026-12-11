@@ -48,6 +48,14 @@
 
                 trackers = [
                   {
+                    name = "DIGITALCORE";
+                    hosts = [
+                      "tracker.digitalcore.club"
+                      "trackerprxy.digitalcore.club"
+                    ];
+                    priority = 10;
+                  }
+                  {
                     name = "V3X";
                     hosts = [
                       "tk.v3x.tw"

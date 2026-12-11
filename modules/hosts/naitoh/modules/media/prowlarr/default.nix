@@ -22,6 +22,7 @@
       me.hostSecrets."indexers/speedapp" = { };
       me.hostSecrets."indexers/yggreborn" = { };
       me.hostSecrets."indexers/seedcore" = { };
+      me.hostSecrets."indexers/digitalcore" = { };
 
       networking.enableIPv6 = false;
 
@@ -112,6 +113,11 @@
                   name = "SeedCore (API)";
                   apikey._secret = config.sops.secrets."indexers/seedcore".path;
                   priority = 15;
+                }
+                {
+                  name = "DigitalCore (API)";
+                  apikey._secret = config.sops.secrets."indexers/digitalcore".path;
+                  priority = 12;
                 }
                 # not until this is merged ig https://github.com/FlareSolverr/FlareSolverr/pull/1809
                 # (
