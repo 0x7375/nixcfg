@@ -144,9 +144,9 @@
     "type": "github",
     "owner": "fzakaria",
     "repo": "nixpkgs-multiverse",
-    "rev": "53cd86ac95ab728371e2852fcdddfb8775578ec0",
-    "narHash": "sha256-pKgoZSgan/qx5KNoDEZ0e2SeVhknM2Y5tPCJq+eB4UE=",
-    "lastModified": 1796827111,
+    "rev": "0b726a55d5fd603a6e75554c2db264262dd815cc",
+    "narHash": "sha256-6e5+6cEHHaebkTLTQ5Khmu4aD3zZOhnbmK2aqK8etoM=",
+    "lastModified": 1796880644,
     "public": true
   },
   "nd": {
@@ -272,9 +272,9 @@
     "type": "github",
     "owner": "youwen5",
     "repo": "zen-browser-flake",
-    "rev": "93016ca038d9ff498bb91bea4eb4325dd595b974",
-    "narHash": "sha256-G2gttQRZUK4T3C/25BCwo/Iu11OWDW0SKyQqr8CyLvQ=",
-    "lastModified": 1796475295,
+    "rev": "a2f628a11f83d9d05c90164a52470e558a826d69",
+    "narHash": "sha256-HIxUyCc/aEilaJenbbC5263uWJMcz1nsQJKFi2VQD0E=",
+    "lastModified": 1796929933,
     "public": true
   }
 }
