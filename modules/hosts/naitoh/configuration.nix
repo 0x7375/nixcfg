@@ -10,6 +10,8 @@
     {
       imports = [ inputs.nixflix.nixosModules.default ];
 
+      hardware.bluetooth.enable = true;
+
       me = {
         tpm.enable = true;
         boot.debug.enable = true;
