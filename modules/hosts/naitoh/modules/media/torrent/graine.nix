@@ -18,8 +18,8 @@
 
           imageFile = pkgs.dockerTools.pullImage {
             imageName = name;
-            imageDigest = "sha256:d1cfbe646ac04c1e502b7710d8c88c7016ba743fc21f856eb5732720750cb256";
-            sha256 = "sha256-sNpHfxrP2nq0YgyivG/mSGbKuTGEvY0mpzhWLgAk9V4=";
+            imageDigest = "sha256:3c3e2eee1ceed9d05dcbb8f560d012eb47febe4a2a2dc6667a58b7aed1e683ef";
+            sha256 = "sha256-70AB9g3K10Lv60lHgjG81Fqe3fe5nXVlKUNxGJGIYaU=";
 
             finalImageTag = version;
           };
@@ -29,7 +29,9 @@
           volumes =
             let
               graineConfig = (pkgs.formats.toml { }).generate "graine.toml" {
-                url = "http://127.0.0.1:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+                qbittorrent_address = "http://127.0.0.1:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+                password_file = "/run/secrets/qbittorrent-pw";
+
                 disk_path = "/data/shared";
                 high_watermark = 0.85;
                 low_watermark = 0.82;
@@ -38,7 +40,6 @@
                 listen = "127.0.0.1:3000";
                 interval_seconds = 3600;
                 web_dir = "/opt/graine/web";
-                password_file = "/run/secrets/qbittorrent-pw";
 
                 managed_categories = [
                   "autobrr"
@@ -53,7 +54,6 @@
                       "tracker.digitalcore.club"
                       "trackerprxy.digitalcore.club"
                     ];
-                    priority = 10;
                   }
                   {
                     name = "V3X";
@@ -61,7 +61,6 @@
                       "tk.v3x.tw"
                       "announce.v3x.club"
                     ];
-                    priority = 10;
                   }
                   {
                     name = "C411";
@@ -69,12 +68,10 @@
                       "c411.org"
                       "tk.c411.tw"
                     ];
-                    priority = 10;
                   }
                   {
                     name = "TR4KER";
                     hosts = [ "tk.tr4ker.net" ];
-                    priority = 10;
                   }
                   {
                     name = "SPEEDAPP";
@@ -83,12 +80,10 @@
                       "ramjet.speedapp.to"
                       "ramjet.speedappio.org"
                     ];
-                    priority = 10;
                   }
                   {
                     name = "SEEDCORE";
                     hosts = [ "seedcore.net" ];
-                    priority = 10;
                   }
                 ];
               };
