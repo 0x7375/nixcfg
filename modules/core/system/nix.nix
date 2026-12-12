@@ -123,6 +123,10 @@
     {
       nixpkgs.overlays = [
         (final: prev: {
+          comma = prev.comma.override {
+            nix = final.lix;
+          };
+
           # adapted from: https://github.com/NixOS/nix/pull/15297
           lix = prev.lix.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [ ./nix_shell_packages_env_var.patch ];

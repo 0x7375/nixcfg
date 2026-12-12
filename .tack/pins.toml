@@ -85,9 +85,6 @@ url = "gh:nix-community/nix-index-database"
 [inputs.nd]
 url = "cb:0x7E/nd"
 
-[inputs.graine]
-url = "codeberg:0x7E/graine"
-
 [inputs.karabiner-ts]
 url = "cb:0x7E/karabiner-ts"
 

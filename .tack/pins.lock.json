@@ -4,7 +4,6 @@
     "asahi-firmware": "git+ssh://git@codeberg.org/0x7E/asahi-firmware",
     "disko": "github:nix-community/disko/latest",
     "flake-parts": "github:Ladas552/flake-parts",
-    "graine": "git+ssh://git@codeberg.org/0x7E/graine",
     "helium": "github:amaanq/helium-flake",
     "hjem": "github:feel-co/hjem",
     "karabiner-ts": "git+https://codeberg.org/0x7E/karabiner-ts",
@@ -70,14 +69,6 @@
     "narHash": "sha256-2gqISBJOWgGA4o8vO3rZH3iXPwaDke09RlW26YWzae4=",
     "lastModified": 1790684058,
     "public": true
-  },
-  "graine": {
-    "type": "git",
-    "url": "ssh://git@codeberg.org/0x7E/graine",
-    "ref": "HEAD",
-    "rev": "74e4e76dfbdcc0d17b86d85264778fe0a5bb0461",
-    "narHash": "sha256-69mdvwfJjGiROnauwnLMwhnNfMATrcB/0JAWOn7KGzI=",
-    "lastModified": 1794442435
   },
   "helium": {
     "type": "github",
