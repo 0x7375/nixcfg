@@ -2,7 +2,7 @@
   flake.modules.nixos.desktop =
     {
       config,
-      pkgs,
+      mv,
       ...
     }:
     let
@@ -46,7 +46,8 @@
         '';
     in
     {
-      packages = [ pkgs.gnome-calendar ];
+      # Dec 26 - 51.0 crashes with weekly view
+      packages = [ mv.versions.gnome-calendar."50.0" ];
 
       programs.dconf = {
         profiles.user.databases = [
