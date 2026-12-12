@@ -48,10 +48,6 @@ appimageTools.wrapType2 {
     export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
   '';
 
-  extraBwrapArgs = [
-    "--ro-bind-try /etc/egl/egl_external_platform.d /etc/egl/egl_external_platform.d"
-  ];
-
   extraInstallCommands =
     # bash
     ''
